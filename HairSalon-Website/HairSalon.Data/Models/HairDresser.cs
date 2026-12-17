@@ -1,13 +1,22 @@
+using HairSalon.Data.Models.Identity;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using static HairSalon.Data.Common.ValidationConstants;
 
 namespace HairSalon.Data.Models
 {
+
+    [Index(nameof(UserId), IsUnique = true)]
     public class HairDresser
     {
 
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; }
+
+
+      
+
 
         [Required]
         [MaxLength(HairDresserConstants.NameMaxLength, ErrorMessage = "Името не трябва да надвишава {1} знака")]
@@ -32,10 +41,13 @@ namespace HairSalon.Data.Models
         public string AdditionalInformation { get; set; } = null!;
 
         [Required]
-        [EmailAddress]
-        [RegularExpression(HairDresserConstants.EmailPattern, ErrorMessage = "Въведи валиден имейл адрес")]
-        [MaxLength(HairDresserConstants.EmailMaxLength)]
-        public string Email { get; set; } = null!;
+        [ForeignKey(nameof(User))]
+        public Guid UserId { get; set; } 
+
+
+        public virtual ApplicationUser User { get; set; } = null!;
+
+
 
         public virtual ICollection<Reservation> Reservations { get; set; } = new HashSet<Reservation>();
 

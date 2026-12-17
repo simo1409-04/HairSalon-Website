@@ -1,51 +1,32 @@
-using HairSalon.Data.Contracts;
+using HairSalon.Data.Repository;
+using HairSalon.Data.Repository.Contracts;
 using HairSalon.Data.DTOs.Service;
 using HairSalon.Data.Models;
 using HairSalon.Services.Core.Contracts;
-using Microsoft.EntityFrameworkCore;
-using SalonMapper = HairSalon.Services.Core.Mapper.Mapper;
 
 namespace HairSalon.Services.Core.Services
 {
-    public class ServicesService(IRepository repository, SalonMapper mapper) : IServicesService
+    public class ServicesService(IServiceRepository serviceRepository) : IServicesService
     {
-        public async Task<List<ServiceView>> GetAllServices()
-        {
-            List<ServiceView> services = await mapper.ProjectServiceViews(repository.All<Service>())
-                .ToListAsync();
+        public Task<List<ServiceView>> GetAllServices()
+            => serviceRepository.GetAllAsync();
 
-            return services;
-        }
         public async Task CreateService(ServiceView service)
         {
-            Service serviceForDb = mapper.ToNewService(service);
+            Service serviceForDb = SalonMapper.ToNewService(service);
 
-            repository.Add<Service>(serviceForDb);
+            serviceRepository.Add(serviceForDb);
 
-            await repository.SaveChangesAsync();
-
-        }
-
-        public async Task<ServiceView> EditService(int id)
-        {
-            Service serviceForEdit = await repository.All<Service>().FirstOrDefaultAsync(x => x.Id == id);
-
-            if(serviceForEdit==null)
-            {
-                return null;
-
-            }
-
-            ServiceView serviceModel = mapper.ToServiceView(serviceForEdit);
-
-
-            return serviceModel;
+            await serviceRepository.SaveChangesAsync();
 
         }
 
-        public async Task<Service> EditAndSaveService(int id, ServiceView model)
+        public Task<ServiceView?> EditService(Guid id)
+            => serviceRepository.FindViewAsync(id);
+
+        public async Task<Service> EditAndSaveService(Guid id, ServiceView model)
         {
-            Service ServiceForEditInDb = await repository.All<Service>().FirstOrDefaultAsync(x => x.Id == id);
+            Service ServiceForEditInDb = await serviceRepository.FindByIdAsync(id);
 
             if(ServiceForEditInDb==null)
             {
@@ -53,20 +34,20 @@ namespace HairSalon.Services.Core.Services
                 return null;
 
             }
-            mapper.UpdateService(model, ServiceForEditInDb);
+            SalonMapper.UpdateService(model, ServiceForEditInDb);
 
 
 
-            await repository.SaveChangesAsync();
+            await serviceRepository.SaveChangesAsync();
 
             return ServiceForEditInDb;
 
 
         }
 
-        public async Task<bool> DeleteService(int id)
+        public async Task<bool> DeleteService(Guid id)
         {
-            Service? ServiceForEditInDb = await repository.All<Service>().FirstOrDefaultAsync(x => x.Id == id);
+            Service? ServiceForEditInDb = await serviceRepository.FindByIdAsync(id);
 
             bool isDeleted = false;
 
@@ -79,9 +60,9 @@ namespace HairSalon.Services.Core.Services
 
             try
             {
-                repository.Remove<Service>(ServiceForEditInDb);
+                serviceRepository.Remove(ServiceForEditInDb);
 
-                await repository.SaveChangesAsync();
+                await serviceRepository.SaveChangesAsync();
                 isDeleted = true;
                 return isDeleted;
 

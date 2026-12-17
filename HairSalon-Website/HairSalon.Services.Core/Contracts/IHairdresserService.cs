@@ -1,4 +1,4 @@
-﻿using HairSalon.Data;
+using HairSalon.Data;
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Data.Models;
 using HairSalon.Services.Core.Hairdressers.Enums;
@@ -15,11 +15,11 @@ namespace HairSalon.Services.Core.Contracts
         public Task<List<HairdresserDto>> ReadAll();
         public Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model);
 
-        public Task<HairdresserEdit> FindHairdresserById(int id);
+        public Task<HairdresserEdit?> FindHairdresserById(Guid id);
 
-        public Task<EditStatus> EditHairdresserById(int id, HairdresserEdit model);
+        public Task<EditStatus> EditHairdresserById(Guid id, HairdresserEdit model);
 
-        public  Task<DeleteStatus> Delete(int id);
+        public  Task<DeleteStatus> Delete(Guid id);
 
 
     }

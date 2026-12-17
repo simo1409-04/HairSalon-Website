@@ -7,24 +7,24 @@ namespace HairSalon.Services.Core.Contracts
 {
     public interface IReservationService
     {
-        Task<Dictionary<DateOnly, TimeOnly[]>> GetHairdresserBusySlots(int id);
+        Task<Dictionary<DateOnly, TimeOnly[]>> GetHairdresserBusySlots(Guid id);
         Task<List<ServiceInReservationCreateDto>> LoadServicesForReservation();
         Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation();
-        Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<int> serviceIds);
+        Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<Guid> serviceIds);
         public Task<List<HairdresserViewModel>> ReadAllHairDressersWithTheirReservationsCountPerDayOfTheMounth();
-        public Task<ReservationDtoImport?> FindReservationWithIdForEdit(int id);
+        public Task<ReservationDtoImport?> FindReservationWithIdForEdit(Guid id);
 
 
-        public Task<List<int>> GetServicesIdsForReservation(int reservationId);
-        public Task<ReservationResult> EditReservation(int id, ReservationDtoImport reservationDto, List<int> serviceIds);
+        public Task<List<Guid>> GetServicesIdsForReservation(Guid reservationId);
+        public Task<ReservationResult> EditReservation(Guid id, ReservationDtoImport reservationDto, List<Guid> serviceIds);
 
-        public Task<List<ReservationViewModel>> GetHairdresserReservations(int HairDresserId, DateOnly date);
+        public Task<List<ReservationViewModel>> GetHairdresserReservations(Guid HairDresserId, DateOnly date);
 
         public Task RemoveOldReservations();
 
 
-        public Task<bool> Delete(int reservationId);
-        public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(int HairDresserId, DateOnly date);
+        public Task<bool> Delete(Guid reservationId);
+        public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid HairDresserId, DateOnly date);
 
 
 

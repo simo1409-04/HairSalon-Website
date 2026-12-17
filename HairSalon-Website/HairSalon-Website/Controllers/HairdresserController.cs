@@ -96,7 +96,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
 
             var hairdresser = await hairdresserService.FindHairdresserById(id);
@@ -121,7 +121,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditConfirm([FromRoute]int id, [FromForm]HairdresserEdit model)
+        public async Task<IActionResult> EditConfirm([FromRoute]Guid id, [FromForm]HairdresserEdit model)
         {
 
             if (!ModelState.IsValid)
@@ -184,7 +184,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete([FromRoute] int id)
+        public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
 
             DeleteStatus status = await hairdresserService.Delete(id);

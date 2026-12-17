@@ -1,0 +1,209 @@
+.identity-account {
+    --identity-gold: #e4c28a;
+    --identity-text: #f7f1e8;
+    --identity-muted: #c9c0b5;
+    --identity-error: #ffb1ab;
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    padding: clamp(32px, 7vw, 88px) clamp(16px, 4vw, 32px);
+    background: #101010;
+    color: var(--identity-text);
+    color-scheme: dark;
+}
+
+.identity-account__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    width: min(100%, 840px);
+    overflow: hidden;
+    border: 1px solid #4d4034;
+    border-radius: 20px;
+    background: #1c1a18;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
+}
+
+.identity-account__brand {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: clamp(24px, 4vw, 46px);
+    border-right: 1px solid #4d4034;
+    background: radial-gradient(ellipse at 50% 25%, #34281d, #151311 78%);
+    text-align: center;
+}
+
+.identity-account__brand img {
+    display: block;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+}
+
+.identity-account__brand p {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+}
+
+.identity-account__brand span {
+    display: block;
+    margin-top: 4px;
+    color: var(--identity-gold);
+    font-size: .75rem;
+    letter-spacing: .16em;
+}
+
+.identity-account__content {
+    min-width: 0;
+    padding: clamp(24px, 5vw, 48px);
+}
+
+.identity-account__heading {
+    margin-bottom: 24px;
+}
+
+.identity-account__heading h1 {
+    margin: 0;
+    color: var(--identity-text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.9rem, 5vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.identity-account__heading p {
+    margin: 10px 0 0;
+    color: var(--identity-muted);
+    line-height: 1.55;
+}
+
+.identity-account__form,
+.identity-account__field {
+    display: grid;
+}
+
+.identity-account__form {
+    gap: 18px;
+}
+
+.identity-account__field {
+    gap: 7px;
+}
+
+.identity-account__field label {
+    font-weight: 600;
+}
+
+.identity-account__input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    border: 1px solid #74695d;
+    border-radius: 8px;
+    background: #141311;
+    color: var(--identity-text);
+    font: inherit;
+    font-size: max(16px, 1rem);
+}
+
+.identity-account__input.input-validation-error,
+.identity-account__input[aria-invalid="true"] {
+    border-color: var(--identity-error);
+}
+
+.identity-account__error,
+.identity-account__summary {
+    color: var(--identity-error);
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+.identity-account__error.field-validation-valid,
+.identity-account__summary.validation-summary-valid {
+    display: none;
+}
+
+.identity-account__summary {
+    padding: 11px 14px;
+    border: 1px solid #935553;
+    border-radius: 8px;
+    background: #331f1e;
+}
+
+.identity-account__summary ul {
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+.identity-account__remember {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: 10px;
+    min-height: 44px;
+    margin-block: -6px;
+    color: var(--identity-muted);
+    cursor: pointer;
+}
+
+.identity-account__remember input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--identity-gold);
+}
+
+.identity-account__submit {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--identity-gold);
+    color: #1d150f;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .identity-account__submit:hover {
+        background: #f3d9ad;
+    }
+}
+
+.identity-account :is(input, button):focus-visible {
+    outline: 2px solid var(--identity-gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 42rem) {
+    .identity-account__card {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 460px;
+    }
+
+    .identity-account__brand {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        justify-items: start;
+        gap: 14px;
+        padding: 16px clamp(24px, 5vw, 48px);
+        border-right: 0;
+        border-bottom: 1px solid #4d4034;
+        text-align: left;
+    }
+
+    .identity-account__brand img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .identity-account__brand p {
+        font-size: 1rem;
+    }
+}

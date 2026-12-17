@@ -1,5 +1,7 @@
 using HairSalon.Data;
-using HairSalon.Data.Contracts;
+using HairSalon.Data.Repository;
+using HairSalon.Data.Repository.Contracts;
+using HairSalon.Data.Models.Identity;
 using HairSalon.Services.Core.Contracts;
 using HairSalon.Services.Core.Gallery;
 using HairSalon.Services.Core.Hairdressers;
@@ -9,12 +11,13 @@ using HairSalon.Services.Core.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SalonMapper = HairSalon.Services.Core.Mapper.Mapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+
 builder.Services.AddRazorPages();
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString") ?? throw new InvalidOperationException("Wrong or missing connection string!");
 
@@ -38,15 +41,17 @@ builder.Services
 
         options.Password.RequiredUniqueChars = 1;
     })
-    .AddRoles<IdentityRole>()
+    .AddRoles<ApplicationRole>()
     .AddEntityFrameworkStores<HairSalonDb>();
+
 
 // Check the account on every authenticated request so deleted employee sessions expire immediately.
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
 
-builder.Services.AddScoped<IRepository, Repository>();
-builder.Services.AddScoped<SalonMapper>();
+builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<IHairdresserRepository, HairdresserRepository>();
 builder.Services.AddScoped<IServicesService, ServicesService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<ReservationResult>();
@@ -55,8 +60,7 @@ builder.Services.AddScoped<IGalleryService, GalleryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 var app = builder.Build();
-
-await InitializeDatabaseAndAdminAsync(app);
+ await InitializeDatabaseAndAdminAsync(app);
 
 if (!app.Environment.IsDevelopment())
 {
@@ -94,10 +98,10 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
     var services = scope.ServiceProvider;
 
 
-    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
     if (!await roleManager.RoleExistsAsync("Admin"))
     {
-        var roleResult = await roleManager.CreateAsync(new IdentityRole("Admin"));
+        var roleResult = await roleManager.CreateAsync(new ApplicationRole("Admin"));
         if (!roleResult.Succeeded)
         {
             throw new InvalidOperationException(
@@ -154,5 +158,3 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
         }
     }
 }
-
-

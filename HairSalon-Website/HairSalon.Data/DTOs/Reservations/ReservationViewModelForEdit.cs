@@ -10,7 +10,7 @@ namespace HairSalon.Data.DTOs.Reservations
 {
     public class ReservationViewModelForEdit
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [MinLength(3, ErrorMessage = "Името трябва да съдържа поне {1} букви")]
         [MaxLength(ValidationConstants.ReservationConstants.ClientNameMaxLength, ErrorMessage = "Името не трябва да надвишава {1} знака")]

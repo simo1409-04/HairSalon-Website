@@ -7,9 +7,9 @@ namespace HairSalon.Data.Models
 {
     public class Reservation
     {
-
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; }
+
 
         [Required(ErrorMessage = "Името е задължително")]
         [MaxLength(ClientNameMaxLength, ErrorMessage = "Името не трябва да надвишава 100 знака")]
@@ -26,6 +26,8 @@ namespace HairSalon.Data.Models
         [RegularExpression(ClientPhonePattern, ErrorMessage = "Телефонът трябва да съдържа само цифри")]
         public string ClientPhone { get; set; } = null!;
 
+
+
         [Required(ErrorMessage = "Датата на резервация е задължителна")]
         public DateOnly ReservationDate { get; set; }
 
@@ -34,9 +36,13 @@ namespace HairSalon.Data.Models
         [Required(ErrorMessage = "Часът на резервация е задължителен")]
         public TimeOnly ReservationTime { get; set; }
 
+
+
         [ForeignKey(nameof(HairDresser))]
         [Required(ErrorMessage ="Моля изберете фризьор!")]
-        public int HairDresserId { get; set; }
+        public Guid HairDresserId { get; set; }
+
+
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }

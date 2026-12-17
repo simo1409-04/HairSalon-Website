@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using HairSalon.Data;
+using HairSalon.Data.Models.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

@@ -8,10 +8,10 @@ namespace HairSalon.Services.Core.Contracts
        public Task<List<ServiceView>> GetAllServices();
         public  Task CreateService(ServiceView service);
 
-        public Task<ServiceView> EditService(int id);
+        public Task<ServiceView?> EditService(Guid id);
 
-        public Task<Service> EditAndSaveService(int id, ServiceView model);
-        public  Task<bool> DeleteService(int id);
+        public Task<Service> EditAndSaveService(Guid id, ServiceView model);
+        public  Task<bool> DeleteService(Guid id);
 
 
     }

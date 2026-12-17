@@ -1,20 +1,22 @@
-using HairSalon.Data;
-using HairSalon.Data.Contracts;
+using HairSalon.Data.Repository.Contracts;
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Data.DTOs.Reservations;
 using HairSalon.Data.DTOs.Service;
 using HairSalon.Data.Models;
 using HairSalon.Services.Core.Contracts;
 using HairSalon.Services.Core.Reservations.Enums;
-using Microsoft.EntityFrameworkCore;
 using HairSalon.Services.Core.Messeges;
-using SalonMapper = HairSalon.Services.Core.Mapper.Mapper;
 
 
 
 namespace HairSalon.Services.Core.Reservations
 {
-    public  class ReservationService(IRepository repository, ReservationResult result, SalonMapper mapper, IEmailService emailService) : IReservationService
+    public class ReservationService(
+        IReservationRepository reservationRepository,
+        IServiceRepository serviceRepository,
+        IHairdresserRepository hairdresserRepository,
+        ReservationResult result,
+        IEmailService emailService) : IReservationService
     {
         private static readonly TimeZoneInfo SalonTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
         private static DateTime SalonNow => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, SalonTimeZone);
@@ -44,51 +46,21 @@ namespace HairSalon.Services.Core.Reservations
 
 };
 
-        public async  Task<Dictionary<DateOnly, TimeOnly[]> >GetHairdresserBusySlots(int id)
-        {
+        public Task<Dictionary<DateOnly, TimeOnly[]>> GetHairdresserBusySlots(Guid id)
+            => reservationRepository.GetHairdresserBusySlotsAsync(id);
 
-            var hairdresserSlots = await repository.All<Reservation>().Where(x => x.HairDresserId == id).Select(x => new { x.ReservationDate, x.ReservationTime }).ToListAsync();
+        public Task<List<ServiceInReservationCreateDto>> LoadServicesForReservation()
+            => serviceRepository.GetForReservationAsync();
 
+        public Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation()
+            => hairdresserRepository.GetForReservationAsync();
 
-            Dictionary<DateOnly, TimeOnly[]> hairdresserSlotsDic = hairdresserSlots.GroupBy(x => x.ReservationDate).ToDictionary(group => group.Key, group => group.Select(x => x.ReservationTime).ToArray());
-
-            return hairdresserSlotsDic;
-        }
-
-        public async Task<List<ServiceInReservationCreateDto>> LoadServicesForReservation()
-        {
-        
-            List<ServiceInReservationCreateDto> Services = await mapper
-                .ProjectReservationServices(repository.All<Service>())
-                .ToListAsync();
-
-            return Services;
-
-        
-        }
-        public async Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation()
-            
-        {
-
-          
-
-            List<HairDresserReservationCreateDto> hairDressers= await mapper
-                .ProjectReservationHairdressers(repository.All<HairDresser>())
-                .ToListAsync();
-
-            return hairDressers;
-
-        }
-
-
-
-       
-        public async Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<int> serviceIds)
+        public async Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<Guid> serviceIds)
         {
 
 
-            List<int> serviceIdsInDb = await repository.All<Service>().Select(x => x.Id).ToListAsync();
-            List<int> HairDresserIdsInDb = await repository.All<HairDresser>().Select(x => x.Id).ToListAsync();
+            List<Guid> serviceIdsInDb = await serviceRepository.GetIdsAsync();
+            List<Guid> HairDresserIdsInDb = await hairdresserRepository.GetIdsAsync();
             string messegeForClient = "";
             string messegeForHairdresser = "";
             Reservation reservationForDb = null;
@@ -103,7 +75,8 @@ namespace HairSalon.Services.Core.Reservations
                 serviceIds.Any() &&
                 serviceIds.All(id => serviceIdsInDb.Contains(id));
             bool isHairDresserIdIsValid = HairDresserIdsInDb.Contains(reservationDto.HairDresserId);
-            bool isSlotAvailable =!await repository.All<Reservation>().AnyAsync(x => x.ReservationDate == reservationDto.ReservationDate && x.ReservationTime == reservationDto.ReservationTime && x.HairDresserId == reservationDto.HairDresserId);
+            bool isSlotAvailable = !await reservationRepository.IsSlotTakenAsync(
+                reservationDto.HairDresserId, reservationDto.ReservationDate, reservationDto.ReservationTime);
             bool isDayOfWeekForReservationValid = !nonWorkingDays.Contains(reservationDto.ReservationDate.DayOfWeek);
            
 
@@ -117,14 +90,14 @@ namespace HairSalon.Services.Core.Reservations
 
                     bool isSlotValid = validSlots.Contains(reservationDto.ReservationTime);
 
-                    decimal CorrectTotalPricePrice =  await repository.All<Service>().Where(x => serviceIds.Contains(x.Id)).Select(x => x.Price).SumAsync();
+                    decimal CorrectTotalPricePrice =  await serviceRepository.GetTotalPriceAsync(serviceIds);
 
 
                     if (isSlotValid)
                     {
 
-                        List<Service> servicesForReservationDb = await repository.All<Service>().Where(x => serviceIds.Contains(x.Id)).ToListAsync();
-                        HairDresser? hairDresser = await repository.All<HairDresser>().FirstOrDefaultAsync(x => x.Id == reservationDto.HairDresserId);
+                        List<Service> servicesForReservationDb = await serviceRepository.GetByIdsAsync(serviceIds);
+                        HairDresser? hairDresser = await hairdresserRepository.FindWithUserAsync(reservationDto.HairDresserId);
 
                          reservationForDb = new Reservation
                         {
@@ -138,11 +111,11 @@ namespace HairSalon.Services.Core.Reservations
                             Services = servicesForReservationDb
                         };
 
-                        repository.Add<Reservation>(reservationForDb);
+                        reservationRepository.Add(reservationForDb);
 
                         try
                         {
-                            await repository.SaveChangesAsync();
+                            await reservationRepository.SaveChangesAsync();
 
 
                             result.Status = ReservationStatus.Success;
@@ -204,7 +177,7 @@ namespace HairSalon.Services.Core.Reservations
 
                 messegeForHairdresser = ReservationEmailMessages.GetHairdresserMessage(reservationForDb);
 
-                await emailService.SendEmail(reservationForDb.HairDresser.Email, "Graphite Barber Studio - New Reservation", messegeForHairdresser);
+                await emailService.SendEmail(reservationForDb.HairDresser.User.Email, "Graphite Barber Studio - New Reservation", messegeForHairdresser);
 
 
                 return result;
@@ -223,89 +196,30 @@ namespace HairSalon.Services.Core.Reservations
         public async Task<List<HairdresserViewModel>> ReadAllHairDressersWithTheirReservationsCountPerDayOfTheMounth()
         {
             await RemoveOldReservations();
-
-
-
-            var reservationsPerHairdresser = await repository.All<HairDresser>()
-                .Select(x => new 
-                {
-                    Id = x.Id,
-                    Name = x.Name,
-                    ReservationDates = x.Reservations.GroupBy(rD => rD.ReservationDate).Select(group => new {Date=group.Key, Count=group.Count()}).ToList()
-                }).ToListAsync();
-
-
-
-
-
-            List<HairdresserViewModel> reservationsPerDayOfTheMounth = reservationsPerHairdresser.Select(x => new HairdresserViewModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                ReservationsCountPerDay = x.ReservationDates.ToDictionary(x => x.Date, x => x.Count)
-            }).ToList();
-
-            return reservationsPerDayOfTheMounth;
-
+            return await hairdresserRepository.GetReservationCountsPerDayAsync();
         }
 
-
-
-
-        public async Task RemoveOldReservations()
+        public Task RemoveOldReservations()
         {
-
             DateOnly todayDate = DateOnly.FromDateTime(SalonNow);
-
             DateOnly theDate30DaysBeforeToday = todayDate.AddDays(-30);
-
-
-            
-                await repository.All<Reservation>()
-                .Where(x => x.ReservationDate < theDate30DaysBeforeToday)
-                .ExecuteDeleteAsync();
-            
-
-
-                
-        }
-        public async Task<ReservationDtoImport?> FindReservationWithIdForEdit(int id)
-        {
-
-            Reservation? reservation = await repository.All<Reservation>().FirstOrDefaultAsync(x => x.Id == id);
-            if (reservation is null)
-            {
-                return null;
-            }
-
-            return mapper.ToReservationDtoImport(reservation);
-
-        }
-        public async Task<List<int>> GetServicesIdsForReservation(int reservationId)
-        {
-            Reservation reservation = await repository.All<Reservation>().Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == reservationId);
-
-            List<int> serviceIds = new List<int>();
-
-            if(reservation!=null)
-            {
-                serviceIds = reservation.Services.Select(x => x.Id).ToList();
-
-            }
-
-            return serviceIds;
+            return reservationRepository.DeleteBeforeAsync(theDate30DaysBeforeToday);
         }
 
-        
+        public Task<ReservationDtoImport?> FindReservationWithIdForEdit(Guid id)
+            => reservationRepository.FindEditModelAsync(id);
 
-      public async Task<ReservationResult> EditReservation(int id, ReservationDtoImport reservationDto, List<int> serviceIds)
+        public Task<List<Guid>> GetServicesIdsForReservation(Guid reservationId)
+            => reservationRepository.GetServiceIdsAsync(reservationId);
+
+        public async Task<ReservationResult> EditReservation(Guid id, ReservationDtoImport reservationDto, List<Guid> serviceIds)
 
 
         {
 
 
-            List<int> serviceIdsInDb = await repository.All<Service>().Select(x => x.Id).ToListAsync();
-            List<int> HairDresserIdsInDb = await repository.All<HairDresser>().Select(x => x.Id).ToListAsync();
+            List<Guid> serviceIdsInDb = await serviceRepository.GetIdsAsync();
+            List<Guid> HairDresserIdsInDb = await hairdresserRepository.GetIdsAsync();
 
             var now = SalonNow;
             var today = DateOnly.FromDateTime(now);
@@ -319,9 +233,10 @@ namespace HairSalon.Services.Core.Reservations
                 serviceIds.Any() &&
                 serviceIds.All(id => serviceIdsInDb.Contains(id));
             bool isHairDresserIdIsValid = HairDresserIdsInDb.Contains(reservationDto.HairDresserId);
-            bool isSlotAvailable = !await repository.All<Reservation>().AnyAsync(x => (x.ReservationDate == reservationDto.ReservationDate && x.ReservationTime == reservationDto.ReservationTime && x.HairDresserId == reservationDto.HairDresserId)&& x.Id!=id);
+            bool isSlotAvailable = !await reservationRepository.IsSlotTakenAsync(
+                reservationDto.HairDresserId, reservationDto.ReservationDate, reservationDto.ReservationTime, id);
             bool isDayOfWeekForReservationValid = !nonWorkingDays.Contains(reservationDto.ReservationDate.DayOfWeek);
-            bool DoesReservationIdForEditValid = await repository.All<Reservation>().AnyAsync(x => x.Id == id);
+            bool DoesReservationIdForEditValid = await reservationRepository.ExistsAsync(id);
 
             if (areServiceIdsValid && isHairDresserIdIsValid && isSlotAvailable && isDayOfWeekForReservationValid&& DoesReservationIdForEditValid)
             {
@@ -333,18 +248,16 @@ namespace HairSalon.Services.Core.Reservations
 
                     bool isSlotValid = validSlots.Contains(reservationDto.ReservationTime);
 
-                    decimal CorrectTotalPricePrice = await repository.All<Service>().Where(x => serviceIds.Contains(x.Id)).Select(x => x.Price).SumAsync();
+                    decimal CorrectTotalPricePrice = await serviceRepository.GetTotalPriceAsync(serviceIds);
 
 
                     if (isSlotValid)
                     {
 
-                        List<Service> servicesForReservationDb = await repository.All<Service>().Where(x => serviceIds.Contains(x.Id)).ToListAsync();
-                        HairDresser? hairDresser = await repository.All<HairDresser>().FirstOrDefaultAsync(x => x.Id == reservationDto.HairDresserId);
+                        List<Service> servicesForReservationDb = await serviceRepository.GetByIdsAsync(serviceIds);
+                        HairDresser? hairDresser = await hairdresserRepository.FindWithUserAsync(reservationDto.HairDresserId);
 
-                         reservationForDb = await repository.All<Reservation>()
-                            .Include(x => x.Services)
-                            .FirstOrDefaultAsync(x => x.Id == id);
+                         reservationForDb = await reservationRepository.FindWithServicesAsync(id);
 
                         if (reservationForDb is null)
                         {
@@ -372,7 +285,7 @@ namespace HairSalon.Services.Core.Reservations
 
                         try
                         {
-                            await repository.SaveChangesAsync();
+                            await reservationRepository.SaveChangesAsync();
 
 
                             result.Status = ReservationStatus.Success;
@@ -434,7 +347,7 @@ namespace HairSalon.Services.Core.Reservations
 
                 messegeForHairdresser = ReservationEmailMessages.GetHairdresserMessage(reservationForDb);
 
-                await emailService.SendEmail(reservationForDb.HairDresser.Email, "Graphite Barber Studio - New Reservation", messegeForHairdresser);
+                await emailService.SendEmail(reservationForDb.HairDresser.User.Email, "Graphite Barber Studio - New Reservation", messegeForHairdresser);
 
 
                 return result;
@@ -450,55 +363,17 @@ namespace HairSalon.Services.Core.Reservations
 
         }
 
-        public async Task<List<ReservationViewModel>> GetHairdresserReservations(int HairDresserId, DateOnly date)
+        public Task<List<ReservationViewModel>> GetHairdresserReservations(Guid hairdresserId, DateOnly date)
+            => reservationRepository.GetHairdresserReservationsAsync(hairdresserId, date);
+
+        public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid hairdresserId, DateOnly date)
+            => reservationRepository.GetEmployeeReservationsAsync(hairdresserId, date);
+
+        public async Task<bool> Delete(Guid reservationId)
         {
 
 
-            List<ReservationViewModel> hairdresserReservations = await mapper
-                .ProjectReservationViews(repository.All<Reservation>()
-                    .Where(x => x.HairDresserId == HairDresserId)
-                    .Where(r => r.ReservationDate == date))
-                .ToListAsync();
-
-
-
-            return hairdresserReservations;
-
-
-
-
-
-
-
-        }
-
-        public async Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(int HairDresserId, DateOnly date)
-        {
-
-
-            List<EmployeeReservationViewModel> hairdresserReservations = await mapper
-                .ProjectEmployeeReservationViews(repository.All<Reservation>()
-                    .Where(x => x.HairDresserId == HairDresserId)
-                    .Where(r => r.ReservationDate == date))
-                .ToListAsync();
-
-
-
-            return hairdresserReservations;
-
-
-
-
-
-
-
-        }
-
-        public async Task<bool> Delete(int reservationId)
-        {
-
-
-            Reservation? reservation = await repository.All<Reservation>().FirstOrDefaultAsync(r => r.Id == reservationId);
+            Reservation? reservation = await reservationRepository.FindByIdAsync(reservationId);
 
 
             if(reservation==null)
@@ -506,11 +381,11 @@ namespace HairSalon.Services.Core.Reservations
                 return false;
             }
 
-            repository.Remove<Reservation>(reservation);
+            reservationRepository.Remove(reservation);
 
             try
             {
-                await repository.SaveChangesAsync();
+                await reservationRepository.SaveChangesAsync();
                 return true;
 
             }

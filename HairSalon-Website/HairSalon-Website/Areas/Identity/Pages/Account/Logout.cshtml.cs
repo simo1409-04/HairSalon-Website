@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
-using HairSalon.Data;
+using HairSalon.Data.Models.Identity;
 
 namespace HairSalon_Website.Areas.Identity.Pages.Account;
 

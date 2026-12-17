@@ -9,7 +9,7 @@ namespace HairSalon.Data.DTOs.Reservations
     public class ReservationDtoImport
     {
 
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         [MinLength(3, ErrorMessage = "Името трябва да съдържа поне {1} знака")]
         [MaxLength(ClientNameMaxLength, ErrorMessage = "Името не трябва да надвишава {1} знака")]
         [RegularExpression(@"^[А-Яа-яA-Za-z]+(?: +[А-Яа-яA-Za-z]+)*$", ErrorMessage = "Името може да съдържа само букви и интервали между думите")]
@@ -34,9 +34,8 @@ namespace HairSalon.Data.DTOs.Reservations
         [Required(ErrorMessage = "Часът на резервация е задължителен")]
         public TimeOnly ReservationTime { get; set; }
 
-        [ForeignKey(nameof(HairDresser))]
         [Required(ErrorMessage = "Моля изберете фризьор!")]
-        public int HairDresserId { get; set; }
+        public Guid HairDresserId { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }

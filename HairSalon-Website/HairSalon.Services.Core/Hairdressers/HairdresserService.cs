@@ -1,30 +1,23 @@
-﻿using HairSalon.Data.Contracts;
+using HairSalon.Data.Repository.Contracts;
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Data.Models;
 using HairSalon.Services.Core.Contracts;
 using HairSalon.Services.Core.Hairdressers.Enums;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.EntityFrameworkCore;
-using SalonMapper = HairSalon.Services.Core.Mapper.Mapper;
 
 namespace HairSalon.Services.Core.Hairdressers
 {
     public class HairdresserService(
-        IRepository repository,
-        IWebHostEnvironment environment,
-        SalonMapper mapper) : IHairdresserService
+        IHairdresserRepository hairdresserRepository,
+        IWebHostEnvironment environment) : IHairdresserService
     {
-        public async Task<List<HairdresserDto>> ReadAll()
-        {
-            return await mapper.ProjectHairdresserDtos(repository.All<HairDresser>())
-                .ToListAsync();
-        }
+        public Task<List<HairdresserDto>> ReadAll()
+            => hairdresserRepository.GetAllAsync();
 
         public async Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model)
         {
 
-            bool isEmailUnique = !await repository.All<HairDresser>()
-                .AnyAsync(x => x.Email == model.Email);
+
 
 
             string profileExtension =
@@ -45,10 +38,7 @@ namespace HairSalon.Services.Core.Hairdressers
 
 
 
-            if(!isEmailUnique)
-            {
-                return HairDresserStatus.EmailAlreadyExists;
-            }
+
 
             if (!profileFormatIsValid || !certificateFormatIsValid)
             {
@@ -125,13 +115,12 @@ namespace HairSalon.Services.Core.Hairdressers
                     $"/images/Hairdressers/profile-pictures/{profileFileName}",
                 AcademicCertificateUrl =
                     $"/images/Hairdressers/certificate-pictures/{certificateFileName}", 
-                Email = model.Email
             };
 
             try
             {
-                repository.Add<HairDresser>(hairdresser);
-                await repository.SaveChangesAsync();
+                hairdresserRepository.Add(hairdresser);
+                await hairdresserRepository.SaveChangesAsync();
 
                 return HairDresserStatus.Success;
             }
@@ -150,31 +139,19 @@ namespace HairSalon.Services.Core.Hairdressers
         }
 
 
-        public async Task<HairdresserEdit> FindHairdresserById(int id)
+        public Task<HairdresserEdit?> FindHairdresserById(Guid id)
+            => hairdresserRepository.FindEditModelAsync(id);
+
+        public async Task<EditStatus> EditHairdresserById(Guid id, HairdresserEdit model)
         {
-
-
-
-            HairdresserEdit hairDresser = await mapper
-                .ProjectHairdresserEdits(repository.All<HairDresser>().Where(x => x.Id == id))
-                .FirstOrDefaultAsync();
-
-            return hairDresser;
-
-        }
-
-        public async Task<EditStatus> EditHairdresserById(int id, HairdresserEdit model)
-        {
-            HairDresser? hairDresserForDb = await repository.All<HairDresser>()
-                .FirstOrDefaultAsync(x => x.Id == id);
+            HairDresser? hairDresserForDb = await hairdresserRepository.FindByIdAsync(id);
 
             if (hairDresserForDb == null)
             {
                 return EditStatus.IdNotFound;
             }
 
-            bool isEmailUnique = !await repository.All<HairDresser>()
-                .AnyAsync(x => x.Email == model.Email && x.Id != id);
+
 
 
 
@@ -196,10 +173,6 @@ namespace HairSalon.Services.Core.Hairdressers
 
             string fullFilePathForProfilePicture = "";
 
-            if(!isEmailUnique)
-            {
-                return EditStatus.EmailAlreadyExists;
-            }
 
             if (isProfilePictureForEdit)
             {
@@ -303,11 +276,10 @@ namespace HairSalon.Services.Core.Hairdressers
             hairDresserForDb.AdditionalInformation = model.AdditionalInformation ?? string.Empty;
             hairDresserForDb.ProfilePictureUrl = profilePictureUrlForDb;
             hairDresserForDb.AcademicCertificateUrl = certificatePictureUrlForDb;
-            hairDresserForDb.Email = model.Email;
 
             try
             {
-                await repository.SaveChangesAsync();
+                await hairdresserRepository.SaveChangesAsync();
             }
             catch
             {
@@ -359,10 +331,10 @@ namespace HairSalon.Services.Core.Hairdressers
         }
 
 
-        public async Task<DeleteStatus> Delete(int id)
+        public async Task<DeleteStatus> Delete(Guid id)
         {
 
-            var hairdresser = await repository.All<HairDresser>().FirstOrDefaultAsync(x => x.Id==id);
+            var hairdresser = await hairdresserRepository.FindByIdAsync(id);
 
 
             if(hairdresser==null)
@@ -375,9 +347,9 @@ namespace HairSalon.Services.Core.Hairdressers
 
             try
             {
-                repository.Remove<HairDresser>(hairdresser);
+                hairdresserRepository.Remove(hairdresser);
 
-               await  repository.SaveChangesAsync();
+               await  hairdresserRepository.SaveChangesAsync();
 
                 return DeleteStatus.Sucsess;
             }

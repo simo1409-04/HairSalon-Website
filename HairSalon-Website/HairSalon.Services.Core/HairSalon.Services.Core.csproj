@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -9,12 +9,8 @@
   <ItemGroup>
     <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Remove="Contracts\IRepository.cs" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\HairSalon.Data\HairSalon.Data.csproj" />

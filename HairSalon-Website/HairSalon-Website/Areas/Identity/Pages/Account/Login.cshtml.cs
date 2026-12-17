@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using HairSalon.Data;
+using HairSalon.Data.Models.Identity;
 
 namespace HairSalon_Website.Areas.Identity.Pages.Account;
 

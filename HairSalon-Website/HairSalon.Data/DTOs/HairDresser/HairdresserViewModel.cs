@@ -11,7 +11,7 @@ namespace HairSalon.Data.DTOs.HairDresser
         public string Name { get; set; } = null!;
 
 
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         public Dictionary<DateOnly, int> ReservationsCountPerDay { get; set; } = new Dictionary<DateOnly, int>();
 

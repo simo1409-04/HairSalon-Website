@@ -8,7 +8,7 @@ namespace HairSalon.Data.DTOs.Reservations
 {
     public class ReservationViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         public string ClientName { get; set; } = null!;
 
@@ -18,7 +18,7 @@ namespace HairSalon.Data.DTOs.Reservations
 
         public TimeOnly ReservationTime { get; set; }
 
-        public int HairDresserId { get; set; }
+        public Guid HairDresserId { get; set; }
 
         public decimal TotalPrice { get; set; }
 

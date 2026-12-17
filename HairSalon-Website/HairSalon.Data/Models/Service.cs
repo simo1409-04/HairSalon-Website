@@ -8,7 +8,8 @@ namespace HairSalon.Data.Models
     public class Service
     {
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; }
+
 
         [Required(ErrorMessage = "Названието на услугата е задължително")]
         public string Name { get; set; } = null!;

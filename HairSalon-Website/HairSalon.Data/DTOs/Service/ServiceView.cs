@@ -11,7 +11,7 @@ namespace HairSalon.Data.DTOs.Service
 {
     public class ServiceView
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required(ErrorMessage = "Названието на услугата е задължително")]
         public string Name { get; set; } = null!;

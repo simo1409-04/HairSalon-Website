@@ -25,6 +25,8 @@ namespace HairSalon_Website.Controllers
 
             return View();
         }
+
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateConfirm(ServiceView service)
@@ -48,7 +50,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(Guid id)
         {
 
             
@@ -68,7 +70,7 @@ namespace HairSalon_Website.Controllers
       
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditConfirm(int id, ServiceView model)
+        public async Task<IActionResult> EditConfirm(Guid id, ServiceView model)
         {
 
             if(!ModelState.IsValid)
@@ -100,7 +102,7 @@ namespace HairSalon_Website.Controllers
       
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid id)
         {
 
 

@@ -18,7 +18,7 @@ namespace HairSalon_Website.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> GetHairdresserBusySlots(int id)
+        public async Task<IActionResult> GetHairdresserBusySlots(Guid id)
         {
 
             Dictionary<DateOnly, TimeOnly[]> hairdresserBusySlots = await reservationService.GetHairdresserBusySlots(id);
@@ -40,7 +40,7 @@ namespace HairSalon_Website.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ReservationDtoImport reservationDto, List<int> serviceIds)
+        public async Task<IActionResult> Create(ReservationDtoImport reservationDto, List<Guid> serviceIds)
         {
             ViewBag.Services = await reservationService.LoadServicesForReservation();
             ViewBag.SelectedServiceIds = serviceIds;
@@ -112,7 +112,7 @@ namespace HairSalon_Website.Controllers
         [HttpGet]
         [Authorize(Roles = "Admin")]
 
-        public async Task<IActionResult> GetHairdresserReservations(int id,  DateOnly date)
+        public async Task<IActionResult> GetHairdresserReservations(Guid id,  DateOnly date)
         {
 
             List<ReservationViewModel> ReservationsForHairDresser = await reservationService.GetHairdresserReservations(id, date);
@@ -130,7 +130,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpGet]
         [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> Edit(int Id)
+        public async Task<IActionResult> Edit(Guid Id)
         {
 
 
@@ -150,7 +150,7 @@ namespace HairSalon_Website.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditConfirm(int id, ReservationDtoImport reservationDto, List<int> serviceIds)
+        public async Task<IActionResult> EditConfirm(Guid id, ReservationDtoImport reservationDto, List<Guid> serviceIds)
         {
 
             reservationDto.Id = id;
@@ -219,7 +219,7 @@ namespace HairSalon_Website.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin")]
 
-        public async Task<IActionResult> AdminCreateReservationConfirm(ReservationDtoImport reservationDto, List<int> serviceIds)
+        public async Task<IActionResult> AdminCreateReservationConfirm(ReservationDtoImport reservationDto, List<Guid> serviceIds)
         {
 
             ViewBag.Services = await reservationService.LoadServicesForReservation();
@@ -267,7 +267,7 @@ namespace HairSalon_Website.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin")]
 
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid id)
         {
 
 
@@ -292,7 +292,7 @@ namespace HairSalon_Website.Controllers
         [HttpGet]
         [Authorize]
 
-        public async Task<IActionResult> GetHairdresserEmployeeReservations(int id, DateOnly date)
+        public async Task<IActionResult> GetHairdresserEmployeeReservations(Guid id, DateOnly date)
         {
 
             List<EmployeeReservationViewModel> ReservationsForHairDresser = await reservationService.GetEmployeeReservations(id, date);

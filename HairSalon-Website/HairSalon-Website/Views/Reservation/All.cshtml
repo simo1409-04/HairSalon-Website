@@ -6,6 +6,7 @@
 @{
     ViewData["Title"] = "График на екипа";
     var hairdressers = Model.OrderBy(h => h.Id).ToList();
+    var canManageReservations = User.IsInRole("Admin");
 }
 
 @section Styles {
@@ -17,10 +18,13 @@
 <section class="team-schedule"
          id="team-schedule"
          data-reservations-url="@Url.Action("GetHairdresserReservations", "Reservation")"
-         data-edit-url="@Url.Action("Edit", "Reservation")"
-         data-delete-url="@Url.Action("Delete", "Reservation")">
+         data-edit-url="@(canManageReservations ? Url.Action("Edit", "Reservation") : null)"
+         data-delete-url="@(canManageReservations ? Url.Action("Delete", "Reservation") : null)">
 
-    <div hidden>@Html.AntiForgeryToken()</div>
+    @if (canManageReservations)
+    {
+        <div hidden>@Html.AntiForgeryToken()</div>
+    }
 
     <div class="team-schedule__inner">
         <header class="team-schedule__heading">
@@ -64,7 +68,9 @@
                         class="schedule-toolbar__today">Днес</button>
             </div>
 
-            <nav class="schedule-jump" aria-label="Фризьори">
+            @if(User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+            {
+               <nav class="schedule-jump" aria-label="Фризьори">
                 @foreach (var hairdresser in hairdressers)
                 {
                     <a href="#hairdresser-@hairdresser.Id">
@@ -72,6 +78,8 @@
                     </a>
                 }
             </nav>
+            }
+            
 
             <div class="schedule-grid">
                 @foreach (var hairdresser in hairdressers)

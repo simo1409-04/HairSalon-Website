@@ -48,8 +48,61 @@ public class HairdresserRepository(HairSalonDb context) : BaseRepository(context
             ReservationsCountPerDay = hairdresser.ReservationDates.ToDictionary(day => day.Date, day => day.Count)
         }).ToList();
     }
+    public async Task<HairdresserViewModel> GetReservationCountPerDayAsync(Guid id)
+    {
+        var hairdresser = await Context.HairDressers
+            .Where(x => x.UserId == id)
+            .Select(hairdresser => new
+            {
+                hairdresser.Id,
+                hairdresser.Name,
+                ReservationDates = hairdresser.Reservations
+                    .GroupBy(reservation => reservation.ReservationDate)
+                    .Select(group => new { Date = group.Key, Count = group.Count() })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
 
-    public void Add(HairDresser hairdresser) => Context.HairDressers.Add(hairdresser);
+        if (hairdresser != null)
+        {
+            return new HairdresserViewModel
+            {
+                Id = hairdresser.Id,
+                Name = hairdresser.Name,
+                ReservationsCountPerDay = hairdresser.ReservationDates.ToDictionary(day => day.Date, day => day.Count)
+            };
+        }
 
-    public void Remove(HairDresser hairdresser) => Context.HairDressers.Remove(hairdresser);
+        return null;
+    }
+
+    public async Task AddAsync(HairDresser hairdresser)
+    {
+        Context.HairDressers.Add(hairdresser);
+        await SaveChangesAsync();
+    }
+
+    public async Task UpdateAsync(
+        HairDresser hairdresser,
+        string name,
+        string? additionalInformation,
+        string profilePictureUrl,
+        string academicCertificateUrl)
+    {
+        hairdresser.Name = name;
+        hairdresser.AdditionalInformation = additionalInformation ?? string.Empty;
+        hairdresser.ProfilePictureUrl = profilePictureUrl;
+        hairdresser.AcademicCertificateUrl = academicCertificateUrl;
+        await SaveChangesAsync();
+    }
+
+    public async Task RemoveAsync(HairDresser hairdresser)
+    {
+        Context.HairDressers.Remove(hairdresser);
+        await SaveChangesAsync();
+    }
+
+
+
+
 }

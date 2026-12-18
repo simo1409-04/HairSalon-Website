@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using HairSalon.Data;
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Data.DTOs.Service;
@@ -88,19 +89,9 @@ namespace HairSalon_Website.Controllers
         }
 
 
-        [HttpGet]
-        [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> AllHairdresser()
-        {
-
-            List<HairdresserViewModel> hairdressers = await reservationService.ReadAllHairDressersWithTheirReservationsCountPerDayOfTheMounth();
-
-            return View("All", hairdressers);
-        }
-
 
         [HttpGet]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> All()
         {
 
@@ -110,21 +101,49 @@ namespace HairSalon_Website.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
-
-        public async Task<IActionResult> GetHairdresserReservations(Guid id,  DateOnly date)
+        [Authorize(Roles ="Hairdresser")]
+        public async Task<IActionResult> AllForHairdresser()
         {
+            bool isUserIdParsed = Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var parsedUserId);
 
-            List<ReservationViewModel> ReservationsForHairDresser = await reservationService.GetHairdresserReservations(id, date);
-
-            if(ReservationsForHairDresser == null)
+            if (!isUserIdParsed)
             {
-
-                TempData["ErrorMessage"] = "Не успяхме да намерим резервациите. Опитай отново.";
-                return RedirectToAction("All");
+                return Unauthorized();
             }
 
-            return Json(ReservationsForHairDresser);
+
+            HairdresserViewModel hairdresser = await reservationService
+                .ReadOneHairDresserWithTheirReservationsCountPerDayOfTheMounth(parsedUserId);
+
+
+
+            return View("All", new List<HairdresserViewModel> { hairdresser });
+        }
+        
+
+
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,Hairdresser")]
+        public async Task<IActionResult> GetHairdresserReservations(Guid id, DateOnly date)
+        {
+            if (!User.IsInRole("Admin"))
+            {
+                if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                {
+                    return Forbid();
+                }
+
+                var hairdresser = await reservationService
+                    .ReadOneHairDresserWithTheirReservationsCountPerDayOfTheMounth(userId);
+                if (hairdresser?.Id != id)
+                {
+                    return Forbid();
+                }
+            }
+
+            var reservations = await reservationService.GetHairdresserReservations(id, date);
+            return Json(reservations);
         }
 
 
@@ -289,29 +308,10 @@ namespace HairSalon_Website.Controllers
         }
 
 
-        [HttpGet]
-        [Authorize]
-
-        public async Task<IActionResult> GetHairdresserEmployeeReservations(Guid id, DateOnly date)
-        {
-
-            List<EmployeeReservationViewModel> ReservationsForHairDresser = await reservationService.GetEmployeeReservations(id, date);
+   
 
 
-
-            return Json(ReservationsForHairDresser);
-        }
-
-
-        [HttpGet]
-        [Authorize]
-        public async Task<IActionResult> AllEmployeesReservations()
-        {
-
-            List<HairdresserViewModel> hairdressers = await reservationService.ReadAllHairDressersWithTheirReservationsCountPerDayOfTheMounth();
-
-            return View(hairdressers);
-        }
+    
 
 
 

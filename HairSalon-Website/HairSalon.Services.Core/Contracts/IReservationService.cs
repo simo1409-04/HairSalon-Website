@@ -12,6 +12,8 @@ namespace HairSalon.Services.Core.Contracts
         Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation();
         Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<Guid> serviceIds);
         public Task<List<HairdresserViewModel>> ReadAllHairDressersWithTheirReservationsCountPerDayOfTheMounth();
+        public Task<HairdresserViewModel> ReadOneHairDresserWithTheirReservationsCountPerDayOfTheMounth(Guid id);
+
         public Task<ReservationDtoImport?> FindReservationWithIdForEdit(Guid id);
 
 
@@ -25,8 +27,5 @@ namespace HairSalon.Services.Core.Contracts
 
         public Task<bool> Delete(Guid reservationId);
         public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid HairDresserId, DateOnly date);
-
-
-
     }
 }

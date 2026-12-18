@@ -184,14 +184,17 @@
         }
 
 .schedule-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
     gap: 18px;
-    align-items: start;
 }
 
 .schedule-person {
+    flex: 1 1 22rem;
     min-width: 0;
+    max-width: 44rem;
     padding: 18px;
     border: 1px solid var(--line);
     border-radius: 22px;
@@ -533,12 +536,6 @@
     display: none;
 }
 
-@media (max-width: 1150px) {
-    .schedule-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 720px) {
     .team-schedule__heading {
         align-items: start;
@@ -554,10 +551,6 @@
         align-items: center;
         gap: 8px;
         width: 100%;
-    }
-
-    .schedule-grid {
-        grid-template-columns: 1fr;
     }
 
     .schedule-toolbar {

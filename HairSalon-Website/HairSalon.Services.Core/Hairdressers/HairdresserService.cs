@@ -120,8 +120,7 @@ namespace HairSalon.Services.Core.Hairdressers
 
             try
             {
-                hairdresserRepository.Add(hairdresser);
-                await hairdresserRepository.SaveChangesAsync();
+                await hairdresserRepository.AddAsync(hairdresser);
 
                 return HairDresserStatus.Success;
             }
@@ -273,14 +272,11 @@ namespace HairSalon.Services.Core.Hairdressers
                 ? $"/images/Hairdressers/certificate-pictures/{newFileNameCertificatePicture}"
                 : hairDresserForDb.AcademicCertificateUrl;
 
-            hairDresserForDb.Name = model.Name;
-            hairDresserForDb.AdditionalInformation = model.AdditionalInformation ?? string.Empty;
-            hairDresserForDb.ProfilePictureUrl = profilePictureUrlForDb;
-            hairDresserForDb.AcademicCertificateUrl = certificatePictureUrlForDb;
-
             try
             {
-                await hairdresserRepository.SaveChangesAsync();
+                await hairdresserRepository.UpdateAsync(
+                    hairDresserForDb, model.Name, model.AdditionalInformation,
+                    profilePictureUrlForDb, certificatePictureUrlForDb);
             }
             catch
             {
@@ -348,9 +344,7 @@ namespace HairSalon.Services.Core.Hairdressers
 
             try
             {
-                hairdresserRepository.Remove(hairdresser);
-
-               await  hairdresserRepository.SaveChangesAsync();
+                await hairdresserRepository.RemoveAsync(hairdresser);
 
                 return DeleteStatus.Sucsess;
             }

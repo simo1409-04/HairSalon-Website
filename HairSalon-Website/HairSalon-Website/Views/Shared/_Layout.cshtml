@@ -122,9 +122,25 @@
                         </a>
                     </li>
 
+                     <li>
+
+                     <a asp-area="Identity" asp-page="/Account/Register">
+                               
+                                Регистрирай нов фризьор
+                            </a>
+                             </li>
+
+                              <li>
+                                  <a asp-area="Identity" asp-page="/Account/DeleteHairdresserAccount">
+                               
+                                Изтрий фризьорски акаунт
+                            </a>
+
+                             </li>
+
                             }
 
-else if(User.IsInRole("Hairdresser"))
+                        else if(User.IsInRole("Hairdresser"))
                             {
                                 <li>
                                     <a asp-controller="Reservation"
@@ -139,10 +155,7 @@ else if(User.IsInRole("Hairdresser"))
 
                         <li>
 
-                            <a asp-area="Identity" asp-page="/Account/Register">
-                               
-                                Регистрирай нов фризьор
-                            </a>
+                           
 
                    
 

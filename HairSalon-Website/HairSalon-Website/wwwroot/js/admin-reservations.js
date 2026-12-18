@@ -116,6 +116,8 @@
         );
         card.append(total);
 
+        if (!schedule.dataset.editUrl || !schedule.dataset.deleteUrl) return card;
+
         const actions = makeElement("form", "booking-card__actions");
         actions.method = "post";
         actions.action = urlWithId(schedule.dataset.deleteUrl, reservation.id);

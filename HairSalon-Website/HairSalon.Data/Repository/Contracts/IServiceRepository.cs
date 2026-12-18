@@ -12,7 +12,7 @@ public interface IServiceRepository
     Task<List<Guid>> GetIdsAsync();
     Task<List<Service>> GetByIdsAsync(List<Guid> ids);
     Task<decimal> GetTotalPriceAsync(List<Guid> ids);
-    void Add(Service service);
-    void Remove(Service service);
-    Task SaveChangesAsync();
+    Task AddAsync(Service service);
+    Task UpdateAsync(Service service, ServiceView model);
+    Task RemoveAsync(Service service);
 }

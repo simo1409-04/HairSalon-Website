@@ -29,7 +29,21 @@ public class ServiceRepository(HairSalonDb context) : BaseRepository(context), I
     public async Task<decimal> GetTotalPriceAsync(List<Guid> ids)
         => await Context.Services.Where(service => ids.Contains(service.Id)).Select(service => service.Price).SumAsync();
 
-    public void Add(Service service) => Context.Services.Add(service);
+    public async Task AddAsync(Service service)
+    {
+        Context.Services.Add(service);
+        await SaveChangesAsync();
+    }
 
-    public void Remove(Service service) => Context.Services.Remove(service);
+    public async Task UpdateAsync(Service service, ServiceView model)
+    {
+        SalonMapper.UpdateService(model, service);
+        await SaveChangesAsync();
+    }
+
+    public async Task RemoveAsync(Service service)
+    {
+        Context.Services.Remove(service);
+        await SaveChangesAsync();
+    }
 }

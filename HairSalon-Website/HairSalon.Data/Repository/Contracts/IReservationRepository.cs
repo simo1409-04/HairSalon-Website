@@ -15,7 +15,12 @@ public interface IReservationRepository
     Task<List<ReservationViewModel>> GetHairdresserReservationsAsync(Guid hairdresserId, DateOnly date);
     Task<List<EmployeeReservationViewModel>> GetEmployeeReservationsAsync(Guid hairdresserId, DateOnly date);
     Task DeleteBeforeAsync(DateOnly date);
-    void Add(Reservation reservation);
-    void Remove(Reservation reservation);
-    Task SaveChangesAsync();
+    Task AddAsync(Reservation reservation);
+    Task UpdateAsync(
+        Reservation reservation,
+        ReservationDtoImport model,
+        HairDresser? hairdresser,
+        List<Service> services,
+        decimal totalPrice);
+    Task RemoveAsync(Reservation reservation);
 }

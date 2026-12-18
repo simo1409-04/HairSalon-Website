@@ -15,9 +15,7 @@ namespace HairSalon.Services.Core.Services
         {
             Service serviceForDb = SalonMapper.ToNewService(service);
 
-            serviceRepository.Add(serviceForDb);
-
-            await serviceRepository.SaveChangesAsync();
+            await serviceRepository.AddAsync(serviceForDb);
 
         }
 
@@ -34,11 +32,7 @@ namespace HairSalon.Services.Core.Services
                 return null;
 
             }
-            SalonMapper.UpdateService(model, ServiceForEditInDb);
-
-
-
-            await serviceRepository.SaveChangesAsync();
+            await serviceRepository.UpdateAsync(ServiceForEditInDb, model);
 
             return ServiceForEditInDb;
 
@@ -60,9 +54,7 @@ namespace HairSalon.Services.Core.Services
 
             try
             {
-                serviceRepository.Remove(ServiceForEditInDb);
-
-                await serviceRepository.SaveChangesAsync();
+                await serviceRepository.RemoveAsync(ServiceForEditInDb);
                 isDeleted = true;
                 return isDeleted;
 

@@ -35,8 +35,16 @@
 
                 <div class="identity-account__field">
                     <label asp-for="Input.Password">Парола</label>
-                    <input asp-for="Input.Password" class="identity-account__input" autocomplete="current-password"
-                           aria-required="true" aria-describedby="login-password-error" />
+                    <div class="identity-account__password">
+                        <input asp-for="Input.Password" type="password" class="identity-account__input"
+                               autocomplete="current-password" aria-required="true"
+                               aria-describedby="login-password-error" />
+                        <button id="login-password-toggle" type="button" class="identity-account__password-toggle"
+                                aria-label="Показване на паролата" aria-controls="Input_Password"
+                                aria-pressed="false" hidden>
+                            <span class="identity-account__password-icon" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     <span asp-validation-for="Input.Password" class="identity-account__error" id="login-password-error"></span>
                 </div>
 
@@ -53,4 +61,18 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const toggle = document.getElementById("login-password-toggle");
+            const password = document.getElementById(toggle.getAttribute("aria-controls"));
+
+            toggle.addEventListener("click", () => {
+                const show = password.type === "password";
+                password.type = show ? "text" : "password";
+                toggle.setAttribute("aria-pressed", String(show));
+            });
+
+            toggle.hidden = false;
+        })();
+    </script>
 }

@@ -66,9 +66,35 @@ public class ReservationRepository(HairSalonDb context) : BaseRepository(context
         await Context.Reservations.Where(reservation => reservation.ReservationDate < date).ExecuteDeleteAsync();
     }
 
-    public void Add(Reservation reservation) => Context.Reservations.Add(reservation);
+    public async Task AddAsync(Reservation reservation)
+    {
+        Context.Reservations.Add(reservation);
+        await SaveChangesAsync();
+    }
 
-    public void Remove(Reservation reservation) => Context.Reservations.Remove(reservation);
+    public async Task UpdateAsync(
+        Reservation reservation,
+        ReservationDtoImport model,
+        HairDresser? hairdresser,
+        List<Service> services,
+        decimal totalPrice)
+    {
+        reservation.ClientName = model.ClientName;
+        reservation.ClientPhone = model.ClientPhone;
+        reservation.ClientEmail = model.ClientEmail;
+        reservation.ReservationDate = model.ReservationDate;
+        reservation.ReservationTime = model.ReservationTime;
+        reservation.HairDresser = hairdresser;
+        reservation.TotalPrice = totalPrice;
+        reservation.Services = services;
+        await SaveChangesAsync();
+    }
+
+    public async Task RemoveAsync(Reservation reservation)
+    {
+        Context.Reservations.Remove(reservation);
+        await SaveChangesAsync();
+    }
 
     private IQueryable<Reservation> ForHairdresserOnDate(Guid hairdresserId, DateOnly date)
         => Context.Reservations.Where(reservation =>

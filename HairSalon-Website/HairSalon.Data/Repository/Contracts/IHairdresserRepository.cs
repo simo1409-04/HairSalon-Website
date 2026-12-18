@@ -12,7 +12,17 @@ public interface IHairdresserRepository
     Task<List<HairDresserReservationCreateDto>> GetForReservationAsync();
     Task<List<Guid>> GetIdsAsync();
     Task<List<HairdresserViewModel>> GetReservationCountsPerDayAsync();
-    void Add(HairDresser hairdresser);
-    void Remove(HairDresser hairdresser);
-    Task SaveChangesAsync();
+    Task AddAsync(HairDresser hairdresser);
+    Task UpdateAsync(
+        HairDresser hairdresser,
+        string name,
+        string? additionalInformation,
+        string profilePictureUrl,
+        string academicCertificateUrl);
+    Task RemoveAsync(HairDresser hairdresser);
+
+    Task<HairdresserViewModel> GetReservationCountPerDayAsync(Guid id);
+
+
+
 }

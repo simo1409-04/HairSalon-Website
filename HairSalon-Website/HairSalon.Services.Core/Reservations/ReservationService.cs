@@ -111,11 +111,9 @@ namespace HairSalon.Services.Core.Reservations
                             Services = servicesForReservationDb
                         };
 
-                        reservationRepository.Add(reservationForDb);
-
                         try
                         {
-                            await reservationRepository.SaveChangesAsync();
+                            await reservationRepository.AddAsync(reservationForDb);
 
 
                             result.Status = ReservationStatus.Success;
@@ -198,6 +196,13 @@ namespace HairSalon.Services.Core.Reservations
             await RemoveOldReservations();
             return await hairdresserRepository.GetReservationCountsPerDayAsync();
         }
+        public async Task<HairdresserViewModel> ReadOneHairDresserWithTheirReservationsCountPerDayOfTheMounth(Guid id)
+        {
+
+           
+
+            return await hairdresserRepository.GetReservationCountPerDayAsync(id);
+        }
 
         public async Task RemoveOldReservations()
         {
@@ -266,26 +271,11 @@ namespace HairSalon.Services.Core.Reservations
                         }
 
 
-                        reservationForDb.ClientName = reservationDto.ClientName;
-                        reservationForDb.ClientPhone = reservationDto.ClientPhone;
-                        reservationForDb.ReservationDate = reservationDto.ReservationDate;
-                        reservationForDb.ReservationTime = reservationDto.ReservationTime;
-                        reservationForDb.HairDresser = hairDresser;
-                        reservationForDb.TotalPrice = CorrectTotalPricePrice;
-                        reservationForDb.Services = servicesForReservationDb;
-
-                        
-                        
-                            reservationForDb.ClientEmail = reservationDto.ClientEmail;
-
-
-
-
-
-
                         try
                         {
-                            await reservationRepository.SaveChangesAsync();
+                            await reservationRepository.UpdateAsync(
+                                reservationForDb, reservationDto, hairDresser,
+                                servicesForReservationDb, CorrectTotalPricePrice);
 
 
                             result.Status = ReservationStatus.Success;
@@ -381,11 +371,9 @@ namespace HairSalon.Services.Core.Reservations
                 return false;
             }
 
-            reservationRepository.Remove(reservation);
-
             try
             {
-                await reservationRepository.SaveChangesAsync();
+                await reservationRepository.RemoveAsync(reservation);
                 return true;
 
             }

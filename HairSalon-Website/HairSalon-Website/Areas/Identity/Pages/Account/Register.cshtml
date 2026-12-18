@@ -53,7 +53,7 @@
 
                 <div class="identity-account__field">
                     <label asp-for="Input.Password">Парола за новия акаунт</label>
-                    <input asp-for="Input.Password" class="identity-account__input"
+                    <input asp-for="Input.Password" type="password" class="identity-account__input"
                            autocomplete="new-password" aria-required="true"
                            aria-describedby="register-password-error" />
                     <span asp-validation-for="Input.Password" class="identity-account__error"
@@ -62,7 +62,7 @@
 
                 <div class="identity-account__field">
                     <label asp-for="Input.ConfirmPassword">Повтори паролата</label>
-                    <input asp-for="Input.ConfirmPassword" class="identity-account__input"
+                    <input asp-for="Input.ConfirmPassword" type="password" class="identity-account__input"
                            autocomplete="new-password"
                            aria-describedby="register-confirm-error" />
                     <span asp-validation-for="Input.ConfirmPassword" class="identity-account__error"

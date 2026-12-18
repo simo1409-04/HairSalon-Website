@@ -15,7 +15,7 @@ namespace HairSalon.Data.Repository
         }
 
 
-        public async Task SaveChangesAsync()
+        protected async Task SaveChangesAsync()
         {
              await this.Context.SaveChangesAsync();
         }

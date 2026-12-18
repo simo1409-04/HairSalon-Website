@@ -110,6 +110,56 @@
     font-size: max(16px, 1rem);
 }
 
+.identity-account__password {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px;
+}
+
+.identity-account__password-toggle:not([hidden]) {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid #74695d;
+    border-radius: 8px;
+    background: #141311;
+    color: var(--identity-gold);
+    cursor: pointer;
+}
+
+.identity-account__password-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid currentColor;
+    border-radius: 70% 0;
+    transform: rotate(45deg);
+}
+
+.identity-account__password-icon::before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.identity-account__password-toggle[aria-pressed="true"] .identity-account__password-icon::after {
+    position: absolute;
+    width: 19px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 1px #141311;
+    content: "";
+}
+
+#registerForm input[type="password"]::-ms-reveal,
+.identity-account__password input[type="password"]::-ms-reveal {
+    display: none;
+}
+
 .identity-account__input.input-validation-error,
 .identity-account__input[aria-invalid="true"] {
     border-color: var(--identity-error);

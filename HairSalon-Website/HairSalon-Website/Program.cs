@@ -31,7 +31,7 @@ builder.Services
         options.Password.RequiredLength = 6;
         options.Password.RequireUppercase = true; 
 
-        options.Password.RequireLowercase = true; 
+        options.Password.RequireLowercase = false;
 
         options.Password.RequireDigit = true; 
 

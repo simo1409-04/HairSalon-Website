@@ -1,10 +1,12 @@
-﻿
+
 @using System.Globalization
+@using HairSalon.Data.DTOs.Service
 @model HairSalon.Data.DTOs.Reservations.ReservationDtoImport
 
 @{
     ViewData["Title"] = "Запази час";
-    List<int> selectedServiceIds = ViewBag.SelectedServiceIds;
+    var selectedServiceIds = ViewData["SelectedServiceIds"] as IReadOnlyCollection<Guid> ?? Array.Empty<Guid>();
+    var services = ViewData["Services"] as IReadOnlyList<ServiceInReservationCreateDto> ?? Array.Empty<ServiceInReservationCreateDto>();
     
 
 
@@ -281,15 +283,20 @@
                         Можеш да добавиш една или повече услуги.
                     </p>
 
+                    @if (services.Count == 0)
+                    {
+                        <p class="services-picker__description">В момента няма добавени услуги.</p>
+                    }
+
                     <div class="services-grid">
-                        @foreach (var service in ViewBag.Services)
+                        @foreach (var service in services)
                         {
                             <div class="service-option">
                                 <input type="checkbox"
                                        name="serviceIds"
                                        value="@service.Id"
                                        id="service-@service.Id"
-                                       checked="@(selectedServiceIds.Contains((int)service.Id))"
+                                       checked="@(selectedServiceIds.Contains(service.Id))"
                                        data-price="@Convert.ToDecimal(service.Price).ToString(CultureInfo.InvariantCulture)" />
 
                                 <label for="service-@service.Id">

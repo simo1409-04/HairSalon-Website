@@ -2,7 +2,7 @@
 @model RegisterModel
 
 @{
-    ViewData["Title"] = "Нов акаунт за фризьор";
+    ViewData["Title"] = "Регистрация на фризьор";
 }
 
 @section Styles {
@@ -12,7 +12,8 @@
 <section class="identity-account" aria-labelledby="identity-title">
     <div class="identity-account__card">
         <div class="identity-account__brand">
-            <img src="~/images/branding/graphite-logo-512.png" asp-append-version="true"
+            <img src="~/images/branding/graphite-logo-512.png"
+                 asp-append-version="true"
                  width="96" height="96" alt="" />
             <p>Graphite <span>Barber Studio</span></p>
         </div>
@@ -20,34 +21,85 @@
         <div class="identity-account__content">
             <header class="identity-account__heading">
                 <h1 id="identity-title">@ViewData["Title"]</h1>
-                <p>Създай достъп за нов член на екипа.</p>
+                <p>Създай профил и достъп за нов член на екипа.</p>
             </header>
 
-            <form id="registerForm" class="identity-account__form" method="post" asp-antiforgery="true">
-                <div asp-validation-summary="ModelOnly" class="identity-account__summary" role="alert"></div>
+            <form id="registerForm"
+                  class="identity-account__form"
+                  method="post"
+                  enctype="multipart/form-data"
+                  asp-antiforgery="true">
+                <div asp-validation-summary="ModelOnly"
+                     class="identity-account__summary"
+                     role="alert"></div>
+
+                <div class="identity-account__field">
+                    <label asp-for="Input.Name">Име</label>
+                    <input asp-for="Input.Name" class="identity-account__input"
+                           autocomplete="name" aria-required="true"
+                           aria-describedby="register-name-error" />
+                    <span asp-validation-for="Input.Name" class="identity-account__error"
+                          id="register-name-error"></span>
+                </div>
 
                 <div class="identity-account__field">
                     <label asp-for="Input.Email">Имейл</label>
-                    <input asp-for="Input.Email" class="identity-account__input" autocomplete="username"
-                           aria-required="true" aria-describedby="register-email-error" />
-                    <span asp-validation-for="Input.Email" class="identity-account__error" id="register-email-error"></span>
+                    <input asp-for="Input.Email" class="identity-account__input"
+                           type="email" autocomplete="username" aria-required="true"
+                           aria-describedby="register-email-error" />
+                    <span asp-validation-for="Input.Email" class="identity-account__error"
+                          id="register-email-error"></span>
                 </div>
 
                 <div class="identity-account__field">
                     <label asp-for="Input.Password">Парола за новия акаунт</label>
-                    <input asp-for="Input.Password" class="identity-account__input" autocomplete="new-password"
-                           aria-required="true" aria-describedby="register-password-error" />
-                    <span asp-validation-for="Input.Password" class="identity-account__error" id="register-password-error"></span>
+                    <input asp-for="Input.Password" class="identity-account__input"
+                           autocomplete="new-password" aria-required="true"
+                           aria-describedby="register-password-error" />
+                    <span asp-validation-for="Input.Password" class="identity-account__error"
+                          id="register-password-error"></span>
                 </div>
 
                 <div class="identity-account__field">
                     <label asp-for="Input.ConfirmPassword">Повтори паролата</label>
-                    <input asp-for="Input.ConfirmPassword" class="identity-account__input" autocomplete="new-password"
-                           aria-required="true" aria-describedby="register-confirm-error" />
-                    <span asp-validation-for="Input.ConfirmPassword" class="identity-account__error" id="register-confirm-error"></span>
+                    <input asp-for="Input.ConfirmPassword" class="identity-account__input"
+                           autocomplete="new-password"
+                           aria-describedby="register-confirm-error" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="identity-account__error"
+                          id="register-confirm-error"></span>
                 </div>
 
-                <button id="registerSubmit" type="submit" class="identity-account__submit">Регистрирай акаунт</button>
+                <div class="identity-account__field">
+                    <label asp-for="Input.ProfilePicture">Профилна снимка</label>
+                    <input asp-for="Input.ProfilePicture" class="identity-account__input"
+                           type="file" accept="image/*" aria-required="true"
+                           aria-describedby="register-profile-picture-error" />
+                    <span asp-validation-for="Input.ProfilePicture" class="identity-account__error"
+                          id="register-profile-picture-error"></span>
+                </div>
+
+                <div class="identity-account__field">
+                    <label asp-for="Input.AcademicCertificate">Снимка на сертификата</label>
+                    <input asp-for="Input.AcademicCertificate" class="identity-account__input"
+                           type="file" accept="image/*" aria-required="true"
+                           aria-describedby="register-certificate-error" />
+                    <span asp-validation-for="Input.AcademicCertificate" class="identity-account__error"
+                          id="register-certificate-error"></span>
+                </div>
+
+                <div class="identity-account__field">
+                    <label asp-for="Input.AdditionalInformation">Допълнителна информация (по избор)</label>
+                    <textarea asp-for="Input.AdditionalInformation"
+                              class="identity-account__input"
+                              rows="4"
+                              aria-describedby="register-information-error"></textarea>
+                    <span asp-validation-for="Input.AdditionalInformation" class="identity-account__error"
+                          id="register-information-error"></span>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="identity-account__submit">
+                    Регистрирай фризьор
+                </button>
             </form>
         </div>
     </div>

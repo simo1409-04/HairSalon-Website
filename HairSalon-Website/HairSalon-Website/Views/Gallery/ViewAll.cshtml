@@ -1,46 +1,83 @@
 @model List<string>
 
+
 @{
-    ViewData["Title"] = "Галерия";
-    List<string> homeGalleryUrls = (ViewBag.HomeGallery as List<string> ?? new List<string>()).Take(5).ToList();
+    List<string> urlsForHomeGallery = ViewBag.HomeGallery as List<string> ?? new List<string>();
+}
+@{
+    ViewData["Title"] = "Управление на галерията";
 }
 
 @section Styles {
     <link rel="stylesheet"
           href="~/css/gallery.css"
           asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/gallery-admin.css" asp-append-version="true" />
 }
 
 <div class="gb-gallery">
-    <section id="our-work" class="gb-gallery-collection">
+    <section class="gb-gallery-collection">
+
         <div class="gb-gallery-shell">
+
+            @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+            {
+                <div class="gb-collection-heading">
+                <div>
+                    <p class="gb-eyebrow gb-eyebrow--copper">АДМИНИСТРАЦИЯ</p>
+                    <h1>Управление на <em>галерията.</em></h1>
+                </div>
+
+                <a asp-controller="Gallery"
+                   asp-action="AddPhoto"
+                   class="gb-gallery-admin__add">
+                    Добави нова снимка
+                </a>
+            </div>
+            }
+          
+
             @if (Model != null && Model.Any())
             {
-                <div class="gb-photo-grid" id="gb-photo-grid">
-                    @for (int i = 0; i < Model.Count; i++)
-                    {
-                        string imageUrl = Model[i];
+                <div class="gb-gallery-toolbar">
+                    <span class="gb-gallery-counter">@Model.Count снимки</span>
+                </div>
 
-                        <article class="gb-photo-card" data-safe-reveal="@(i % 2 == 0 ? "left" : "right")">
-                            <button type="button"
-                                    class="gb-photo-card__open"
-                                    data-gallery-open
-                                    data-image-url="@imageUrl"
-                                    data-image-index="@i"
-                                    aria-label="Отвори снимка @(i + 1)">
+                <div class="gb-photo-grid gb-photo-grid--admin">
+
+
+
+                    @foreach (var imageUrl in Model)
+                    {
+                        <article class="gb-photo-card gb-photo-card--admin">
+                            <button type="button" class="gb-photo-card__open"
+                                    data-gallery-open data-image-url="@imageUrl"
+                                    aria-label="Отвори снимката от галерията">
                                 <img src="@imageUrl"
-                                     alt="Прическа от Graphite Barber Studio"
+                                     alt="Снимка от галерията"
                                      loading="lazy"
                                      decoding="async" />
-                                <span class="gb-photo-card__shade"></span>
-                                <span class="gb-photo-card__number">
-                                    @((i + 1).ToString("00")) / @Model.Count.ToString("00")
-                                </span>
-                                <span class="gb-photo-card__expand">↗</span>
-                                <span class="gb-photo-card__info">
-                                    <span class="gb-photo-card__label">GRAPHITE BARBER STUDIO</span>
-                                </span>
+                                <span class="gb-photo-card__expand" aria-hidden="true">↗</span>
                             </button>
+
+
+
+
+                                   @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                                   {
+                                   <form asp-controller="Gallery"
+                                  asp-action="Delete"
+                                  asp-route-id="@System.IO.Path.GetFileName(imageUrl)"
+                                  method="post"
+                                  class="gb-gallery-admin__delete-form" onsubmit="return confirm('Сигурни ли сте, че искате да изтриете снимката?');">
+                                
+                                <button type="submit" class="gb-gallery-admin__delete">
+                                    Изтрий
+                                </button>
+                            </form>
+                                 }
+
+                            
                         </article>
                     }
                 </div>
@@ -48,60 +85,67 @@
             else
             {
                 <div class="gb-gallery-empty">
-                    <h3>Галерията е празна</h3>
+                    <h2>Галерията е празна</h2>
+                    <p>Добави снимка, за да се покаже тук.</p>
                 </div>
             }
         </div>
     </section>
 
-
-    @if (homeGalleryUrls.Any())
-    {
-        <section class="gb-gallery-collection gb-home-gallery">
-            <div class="gb-gallery-shell">
-                <div class="gb-home-gallery__heading">
-                    <p class="gb-eyebrow gb-eyebrow--copper">HOME GALLERY</p>
-                    <h2>Още снимки</h2>
+    <section class="gb-gallery-admin__home-section">
+        <div class="gb-gallery-shell">
+            <div class="gb-gallery-admin__home-heading">
+                <div>
+                    <p class="gb-eyebrow gb-eyebrow--copper">НАЧАЛНА СТРАНИЦА</p>
+                    <h2>Home Mini Gallery</h2>
+                    
                 </div>
+@if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+{
+                    <a asp-controller="Gallery" asp-action="AddPhotoToHomeGallery" class="gb-gallery-admin__add">Добави снимка</a>
 
-                <div class="gb-photo-grid" id="gb-home-photo-grid">
-                    @for (int i = 0; i < homeGalleryUrls.Count; i++)
+}
+                <span class="gb-gallery-counter">@urlsForHomeGallery.Count снимки</span>
+            </div>
+
+            @if (urlsForHomeGallery.Any())
+            {
+                <div class="gb-gallery-admin__home-grid">
+                    @foreach (var imageUrl in urlsForHomeGallery)
                     {
-                        string imageUrl = homeGalleryUrls[i];
-
-                        <article class="gb-photo-card" data-safe-reveal="@(i % 2 == 0 ? "left" : "right")">
-                            <button type="button"
-                                    class="gb-photo-card__open"
-                                    data-gallery-open
-                                    data-image-url="@imageUrl"
-                                    aria-label="Отвори снимка от Home Gallery @(i + 1)">
+                        <article class="gb-gallery-admin__home-card">
+                            <button type="button" class="gb-photo-card__open"
+                                    data-gallery-open data-image-url="@imageUrl"
+                                    aria-label="Отвори снимката от мини галерията">
                                 <img src="@imageUrl"
-                                     alt="Снимка от Home Gallery"
+                                     alt="Снимка от мини галерията на началната страница"
                                      loading="lazy"
                                      decoding="async" />
-                                <span class="gb-photo-card__shade"></span>
-                                <span class="gb-photo-card__expand">↗</span>
+                                <span class="gb-photo-card__expand" aria-hidden="true">↗</span>
                             </button>
+
+
+                                 @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                                 {
+                            <form asp-controller="Gallery"
+                                  asp-action="DeleteFromHomeGallery"
+                                  asp-route-id="@System.IO.Path.GetFileName(imageUrl)"
+                                  method="post"
+                                  class="gb-gallery-admin__delete-form"
+                                  onsubmit="return confirm('Сигурни ли сте, че искате да изтриете снимката?');">
+                                <button type="submit" class="gb-gallery-admin__delete">Изтрий</button>
+                            </form>
+}
                         </article>
                     }
                 </div>
-            </div>
-        </section>
-    }
-    <section class="gb-gallery-cta">
-        <div class="gb-gallery-shell gb-gallery-cta__inner">
-            <p class="gb-eyebrow">ТВОЯТ СЛЕДВАЩ СТИЛ</p>
-            <h2>Хареса си <em>визия?</em></h2>
-            <p class="gb-gallery-cta__description">
-                Запази удобен час и остави останалото на нас.
-            </p>
-            <a asp-controller="Reservation"
-               asp-action="Create"
-               class="gb-gallery-cta__button">
-                Запази своя час
-                <span aria-hidden="true">↗</span>
-            </a>
-            <span class="gb-gallery-cta__signature">GRAPHITE BARBER STUDIO</span>
+            }
+            else
+            {
+                <div class="gb-gallery-empty">
+                    <p>Няма снимки в Home Mini Gallery.</p>
+                </div>
+            }
         </div>
     </section>
 
@@ -110,33 +154,25 @@
          role="dialog"
          aria-modal="true"
          aria-label="Преглед на снимка"
-         tabindex="-1"
          hidden>
         <div class="gb-lightbox__backdrop" data-lightbox-close></div>
         <div class="gb-lightbox__top">
-            <span class="gb-lightbox__brand">GRAPHITE / GALLERY</span>
-            <button type="button"
-                    class="gb-lightbox__close"
-                    data-lightbox-close
-                    aria-label="Затвори">&times;</button>
+            <span class="gb-lightbox__brand">Graphite Barber Studio</span>
+            <button type="button" class="gb-lightbox__close" data-lightbox-close aria-label="Затвори">×</button>
         </div>
         <div class="gb-lightbox__stage">
-            <button type="button" class="gb-lightbox__arrow" id="gb-lightbox-prev">&#8592;</button>
+            <button type="button" class="gb-lightbox__arrow" id="gb-lightbox-prev" aria-label="Предишна снимка">←</button>
             <div class="gb-lightbox__image-wrap">
                 <img id="gb-lightbox-image" alt="Снимка от галерията" />
             </div>
-            <button type="button" class="gb-lightbox__arrow" id="gb-lightbox-next">&#8594;</button>
+            <button type="button" class="gb-lightbox__arrow" id="gb-lightbox-next" aria-label="Следваща снимка">→</button>
         </div>
         <div class="gb-lightbox__bottom">
-            <h3>Graphite Barber Studio</h3>
-            <span id="gb-lightbox-counter"></span>
+            <span id="gb-lightbox-counter" aria-live="polite"></span>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/gallery.js"
-            asp-append-version="true"
-            defer></script>
-    <script src="~/js/home-scroll-reveal.js" asp-append-version="true" defer></script>
+    <script src="~/js/gallery.js" asp-append-version="true" defer></script>
 }

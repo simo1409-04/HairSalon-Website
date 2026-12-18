@@ -1,4 +1,4 @@
-﻿using HairSalon.Data.DTOs.HairDresser;
+using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Services.Core.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +17,7 @@ namespace HairSalon_Website.Controllers
 
             return View(hairdressers);
         }
+      
 
 
         [HttpGet]
@@ -26,7 +27,7 @@ namespace HairSalon_Website.Controllers
 
             List<HairdresserDto> hairdressers = await hairdresserService.ReadAll();
 
-            return View(hairdressers);
+            return View("All", hairdressers);
         }
 
         [HttpGet]
@@ -40,74 +41,27 @@ namespace HairSalon_Website.Controllers
 
 
 
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> AddConfirm(HairDresserInputModel model)
-        {
-
-            if(!ModelState.IsValid)
-            {
-                return View("Add", model);
-
-
-            }
-
-
-            HairDresserStatus status=   await hairdresserService.AddHairDresser(model);
-
-            
-
-
-             if (status == HairDresserStatus.WrongFormatError)
-            {
-                TempData["ErrorWrongFormat"] = "Качен е грешен формат на едно от изображенията!";
-
-                return View("Add", model);
-
-
-
-            }
-            else if (status == HairDresserStatus.EmailAlreadyExists)
-            {
-                TempData["ErrorEmailExists"] = "Имейл адресът вече съществува! Моля, въведете друг имейл адрес.";
-                return View("Add", model);
-            }
-
-            else if (status == HairDresserStatus.DatabaseError)
-            {
-                TempData["ErrorSavingHairDresser"] = "Фризъорът не можа да бъде запаметен!";
-                return RedirectToAction("AllAdmin");
-            }
-
-            else if (status == HairDresserStatus.FileNotCompletlyCreated)
-            {
-                TempData["FileNotCreated"] = "Профилната снимка или снимката за сертификата не можа да бъде записана!";
-                return RedirectToAction("AllAdmin");
-            }
-
-            else if (status == HairDresserStatus.Success)
-            {
-                TempData["SucsessSavingHairDresser"] = "Фризъорът бъше запаметен!";
-                return RedirectToAction("AllAdmin");
-            }
-
-            return View("Add", model);
-        }
+      
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Edit(Guid id)
+        public async Task<IActionResult> Edit(string id)
         {
+            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
 
-            var hairdresser = await hairdresserService.FindHairdresserById(id);
+            if (!isIdValid)
+            {
+                return BadRequest();
+            }
+
+            var hairdresser = await hairdresserService.FindHairdresserById(parsedId);
 
             if(hairdresser==null)
             {
 
 
-                TempData["IdNotFoundEdit"] = "Фризъорът не беше  намерен!";
 
-                return RedirectToAction("AllAdmin");
+                return BadRequest("Фризъорът не беше намерен!");
             }
 
 
@@ -119,9 +73,25 @@ namespace HairSalon_Website.Controllers
 
         }
 
+
+        [HttpGet]
+        public async Task<IActionResult> EditEmail(string id)
+        {
+            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
+
+            if (!isIdValid)
+            {
+                return BadRequest();
+            }
+
+            List<HairdresserDto> hairdressers = await hairdresserService.ReadAll();
+
+            return View(hairdressers);
+        }
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditConfirm([FromRoute]Guid id, [FromForm]HairdresserEdit model)
+        public async Task<IActionResult> EditConfirm([FromRoute]string id, [FromForm]HairdresserEdit model)
         {
 
             if (!ModelState.IsValid)
@@ -130,14 +100,14 @@ namespace HairSalon_Website.Controllers
 
 
             }
+            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
 
-            EditStatus status= await hairdresserService.EditHairdresserById(id, model);
-
-            if(status==EditStatus.EmailAlreadyExists)
+            if (!isIdValid)
             {
-                TempData["EmailExists"] = "Имейл адресът вече съществува! Моля, въведете друг имейл адрес.";
-                return View("Edit", model);
+                return BadRequest();
             }
+
+            EditStatus status= await hairdresserService.EditHairdresserById(parsedId, model);
 
             if(status==EditStatus.IdNotFound)
             {
@@ -184,10 +154,16 @@ namespace HairSalon_Website.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete([FromRoute] Guid id)
+        public async Task<IActionResult> Delete([FromRoute] string id)
         {
 
-            DeleteStatus status = await hairdresserService.Delete(id);
+            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
+
+            if (!isIdValid)
+            {
+                return BadRequest();
+            }
+            DeleteStatus status = await hairdresserService.Delete(parsedId);
 
             if(status==DeleteStatus.IdNotFound)
             {

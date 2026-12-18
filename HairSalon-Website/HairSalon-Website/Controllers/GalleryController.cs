@@ -20,16 +20,7 @@ namespace HairSalon_Website.Controllers
             return View(GalleryUrls);
         }
 
-        [HttpGet]
-        [Authorize(Roles ="Admin")]
-        public IActionResult ViewAllAdmin()
-        {
-
-            List<string> GalleryUrls = service.GetAllGalleryUrls();
-            ViewBag.HomeGallery = service.GetAllHomeGalleryUrls();
-
-            return View(GalleryUrls);
-        }
+     
 
         [HttpPost]
         [Authorize(Roles = "Admin")]

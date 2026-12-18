@@ -1,3 +1,4 @@
+using HairSalon.Data.DTOs;
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Data.DTOs.Reservations;
 using HairSalon.Data.DTOs.Service;
@@ -36,12 +37,10 @@ namespace HairSalon.Data.Repository
         public static partial ReservationDtoImport ToReservationDtoImport(Reservation reservation);
         public static partial IQueryable<ReservationViewModel> ProjectReservationViews(IQueryable<Reservation> reservations);
 
-        [MapperIgnoreTarget(nameof(ReservationViewModel.HairDresserId))]
         private static partial ReservationViewModel ToReservationView(Reservation reservation);
 
         public static partial IQueryable<EmployeeReservationViewModel> ProjectEmployeeReservationViews(IQueryable<Reservation> reservations);
 
-        [MapperIgnoreTarget(nameof(EmployeeReservationViewModel.HairDresserId))]
         private static partial EmployeeReservationViewModel ToEmployeeReservationView(Reservation reservation);
 
         private static partial ServiceViewModelForReservationView ToReservationServiceView(Service service);

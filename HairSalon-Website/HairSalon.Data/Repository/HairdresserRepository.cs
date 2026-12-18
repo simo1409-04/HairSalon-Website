@@ -7,25 +7,25 @@ namespace HairSalon.Data.Repository;
 
 public class HairdresserRepository(HairSalonDb context) : BaseRepository(context), IHairdresserRepository
 {
-    public Task<List<HairdresserDto>> GetAllAsync()
-        => SalonMapper.ProjectHairdresserDtos(Context.HairDressers).ToListAsync();
+    public async Task<List<HairdresserDto>> GetAllAsync()
+        => await SalonMapper.ProjectHairdresserDtos(Context.HairDressers).ToListAsync();
 
-    public Task<HairdresserEdit?> FindEditModelAsync(Guid id)
-        => SalonMapper.ProjectHairdresserEdits(Context.HairDressers.Where(hairdresser => hairdresser.Id == id))
+    public async Task<HairdresserEdit?> FindEditModelAsync(Guid id)
+        => await SalonMapper.ProjectHairdresserEdits(Context.HairDressers.Where(hairdresser => hairdresser.Id == id))
             .FirstOrDefaultAsync();
 
-    public Task<HairDresser?> FindByIdAsync(Guid id)
-        => Context.HairDressers.FirstOrDefaultAsync(hairdresser => hairdresser.Id == id);
+    public async Task<HairDresser?> FindByIdAsync(Guid id)
+        => await Context.HairDressers.FirstOrDefaultAsync(hairdresser => hairdresser.Id == id);
 
-    public Task<HairDresser?> FindWithUserAsync(Guid id)
-        => Context.HairDressers.Include(hairdresser => hairdresser.User)
+    public async Task<HairDresser?> FindWithUserAsync(Guid id)
+        => await Context.HairDressers.Include(hairdresser => hairdresser.User)
             .FirstOrDefaultAsync(hairdresser => hairdresser.Id == id);
 
-    public Task<List<HairDresserReservationCreateDto>> GetForReservationAsync()
-        => SalonMapper.ProjectReservationHairdressers(Context.HairDressers).ToListAsync();
+    public async Task<List<HairDresserReservationCreateDto>> GetForReservationAsync()
+        => await SalonMapper.ProjectReservationHairdressers(Context.HairDressers).ToListAsync();
 
-    public Task<List<Guid>> GetIdsAsync()
-        => Context.HairDressers.Select(hairdresser => hairdresser.Id).ToListAsync();
+    public async Task<List<Guid>> GetIdsAsync()
+        => await Context.HairDressers.Select(hairdresser => hairdresser.Id).ToListAsync();
 
     public async Task<List<HairdresserViewModel>> GetReservationCountsPerDayAsync()
     {

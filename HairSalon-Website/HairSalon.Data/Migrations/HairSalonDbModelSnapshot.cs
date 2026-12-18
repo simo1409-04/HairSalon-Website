@@ -17,7 +17,7 @@ namespace HairSalon.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -57,6 +57,17 @@ namespace HairSalon.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("HairDressers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("fb2fa003-2297-42ca-9743-38a73f6ab057"),
+                            AcademicCertificateUrl = "https://res.cloudinary.com/dxjzqgq3k/image/upload/v1696460919/AcademicCertificates/AcademicCertificate",
+                            AdditionalInformation = "С усет към детайла, прецизност и страст към мъжкия стил, Алекс превръща всяко подстригване в индивидуално изживяване. За него добрата визия е комбинация от техника, отношение и внимание към всеки клиент.",
+                            Name = "Алекс Лалов",
+                            ProfilePictureUrl = "https://res.cloudinary.com/dxjzqgq3k/image/upload/v1696460919/ProfilePictures/ProfilePicture",
+                            UserId = new Guid("d1858d1b-7908-4b6d-6a57-08df5c46b879")
+                        });
                 });
 
             modelBuilder.Entity("HairSalon.Data.Models.Identity.ApplicationRole", b =>
@@ -213,6 +224,71 @@ namespace HairSalon.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Services");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a001"),
+                            Details = "Комбинирана услуга с мъжко подстригване и прецизно оформяне на брада.",
+                            Name = "Подстригване и оформяне на брада",
+                            Price = 20.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a002"),
+                            Details = "Мъжко подстригване, съобразено с формата на лицето и желания стил.",
+                            Name = "Мъжко подстригване",
+                            Price = 15.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a003"),
+                            Details = "Контуриране, скъсяване и оформяне на брада.",
+                            Name = "Оформяне на брада",
+                            Price = 8.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a004"),
+                            Details = "Класическо бръснене с професионална грижа за кожата.",
+                            Name = "Кралско бръснене",
+                            Price = 10.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a005"),
+                            Details = "Подстригване за момчета до 12 години.",
+                            Name = "Детско подстригване до 12 години",
+                            Price = 10.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a006"),
+                            Details = "Топла кърпа за освежаване и комфорт.",
+                            Name = "Топла кърпа",
+                            Price = 3.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a007"),
+                            Details = "Почистване с кола маска на лице, нос и уши.",
+                            Name = "Кола маска за лице, нос и уши",
+                            Price = 3.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a008"),
+                            Details = "Прецизно оформяне и почистване на вежди.",
+                            Name = "Оформяне на вежди",
+                            Price = 3.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("6a7f68b2-150a-42e5-9fd8-4e51ff52a009"),
+                            Details = "Добави текстура, обем и характер към визията си! Създаваме естествени, добре оформени къдрици с индивидуален подход, съобразен с типа коса и желания резултат.",
+                            Name = "Мъжко перманентно къдрене",
+                            Price = 45.00m
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

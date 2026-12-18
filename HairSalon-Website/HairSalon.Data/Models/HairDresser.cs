@@ -14,10 +14,6 @@ namespace HairSalon.Data.Models
         [Key]
         public Guid Id { get; set; }
 
-
-      
-
-
         [Required]
         [MaxLength(HairDresserConstants.NameMaxLength, ErrorMessage = "Името не трябва да надвишава {1} знака")]
 

@@ -7,6 +7,8 @@ namespace HairSalon.Data.Configurations
     public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
     {
 
+        
+
     
         public void Configure(EntityTypeBuilder<Reservation> builder)
         {

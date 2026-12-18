@@ -109,6 +109,16 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
                 string.Join("; ", roleResult.Errors.Select(error => error.Description)));
         }
     }
+    if (!await roleManager.RoleExistsAsync("Hairdresser"))
+    {
+        var roleResult = await roleManager.CreateAsync(new ApplicationRole("Hairdresser"));
+        if (!roleResult.Succeeded)
+        {
+            throw new InvalidOperationException(
+                "Could not create the Hairdresser role: " +
+                string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+        }
+    }
 
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var admin = await userManager.FindByEmailAsync(adminEmail);

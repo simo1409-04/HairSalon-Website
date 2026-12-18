@@ -1,38 +1,27 @@
 @model List<HairSalon.Data.DTOs.HairDresser.HairdresserDto>
 
 @{
-    ViewData["Title"] = "Екипът";
+    ViewData["Title"] = "Екип (Admin)";
 }
 
-<div class="graphite-team" data-reveal-root>
-    <header class="graphite-team__hero" aria-labelledby="team-title">
-        <div class="graphite-team__shell graphite-team__hero-inner">
-            <div data-reveal="left">
-                <p class="graphite-team__eyebrow">Graphite Barber Studio / Екипът</p>
-                <h1 id="team-title">Хората зад <em>всеки детайл.</em></h1>
-            </div>
-            <p class="graphite-team__hero-copy" data-reveal="right">
-                Запознай се с хората, които превръщат добрата идея в прическа с характер.
-            </p>
-        </div>
-        <span class="graphite-team__hero-mark" aria-hidden="true">G.</span>
-    </header>
+<div class="graphite-team graphite-team--admin">
+
+    
 
     <section class="graphite-team__content" aria-labelledby="team-list-title">
         <div class="graphite-team__shell">
-            <div class="graphite-team__section-heading" data-reveal="up">
+            <div class="graphite-team__section-heading">
                 <div>
                     <p class="graphite-team__eyebrow graphite-team__eyebrow--dark">Нашият екип</p>
-                    <h2 id="team-list-title">Запознай се с нас.</h2>
+                    <h2 id="team-list-title">Всички фризьори.</h2>
                 </div>
-                <p>Всяка визия започва с разговор и внимание към теб.</p>
             </div>
 
             @if (Model == null || Model.Count == 0)
             {
-                <div class="graphite-team__empty" data-reveal="up">
+                <div class="graphite-team__empty">
                     <span class="graphite-team__empty-mark" aria-hidden="true">G.</span>
-                    <p>Скоро ще представим нашия екип.</p>
+                    <p>Все още няма добавени фризьори.</p>
                 </div>
             }
             else
@@ -42,13 +31,19 @@
                     {
                         var hairdresser = Model[index];
 
-                        <article class="graphite-team__card" data-reveal="up">
+                        <article class="graphite-team__card">
                             <div class="graphite-team__portrait">
                                 @if (!string.IsNullOrWhiteSpace(hairdresser.ProfilePictureUrl))
                                 {
-                                    <img src="@hairdresser.ProfilePictureUrl"
-                                         alt="Портрет на @hairdresser.Name"
-                                         loading="lazy" />
+                                    <button type="button" class="graphite-team__portrait-open"
+                                            data-portrait-src="@hairdresser.ProfilePictureUrl"
+                                            data-portrait-name="@hairdresser.Name"
+                                            aria-haspopup="dialog" aria-controls="certificate-dialog"
+                                            aria-label="Виж профилната снимка на @hairdresser.Name">
+                                        <img src="@hairdresser.ProfilePictureUrl"
+                                             alt="Портрет на @hairdresser.Name"
+                                             loading="lazy" />
+                                    </button>
                                 }
                                 else
                                 {
@@ -87,6 +82,25 @@
                                         </span>
                                     </button>
                                 }
+
+                                @if(User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                                {
+                                    <div class="graphite-team__admin-actions">
+                                        <a class="graphite-team__edit"
+                                           asp-controller="Hairdresser"
+                                           asp-action="Edit"
+                                           asp-route-id="@hairdresser.Id">Редактирай</a>
+                                        <form asp-controller="Hairdresser"
+                                              asp-action="Delete"
+                                              asp-route-id="@hairdresser.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този фризьор? Всички негови резервации също ще бъдат изтрити.');">
+                                            <button class="graphite-team__delete" type="submit">Изтрий</button>
+                                        </form>
+                                    </div>
+                                }
+
+                               
                             </div>
                         </article>
                     }
@@ -119,13 +133,15 @@
             const closeButton = dialog.querySelector('.graphite-team__certificate-dialog-close');
             let trigger;
 
-            document.querySelectorAll('.graphite-team__certificate').forEach(button => {
+            document.querySelectorAll('[data-certificate-src], [data-portrait-src]').forEach(button => {
                 button.addEventListener('click', () => {
                     trigger = button;
-                    const name = button.dataset.certificateName;
-                    title.textContent = `Тестов сертификат за ${name}`;
-                    image.src = button.dataset.certificateSrc;
-                    image.alt = `Тестов сертификат за ${name}`;
+                    const isPortrait = Boolean(button.dataset.portraitSrc);
+                    const name = isPortrait ? button.dataset.portraitName : button.dataset.certificateName;
+                    const label = isPortrait ? `Профилна снимка на ${name}` : `Тестов сертификат за ${name}`;
+                    title.textContent = label;
+                    image.src = isPortrait ? button.dataset.portraitSrc : button.dataset.certificateSrc;
+                    image.alt = label;
                     dialog.showModal();
                 });
             });
@@ -137,5 +153,4 @@
             dialog.addEventListener('close', () => trigger?.focus());
         })();
     </script>
-    <script src="~/js/home-scroll-reveal.js" asp-append-version="true"></script>
 }

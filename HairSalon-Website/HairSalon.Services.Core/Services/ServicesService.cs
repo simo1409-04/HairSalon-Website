@@ -8,8 +8,8 @@ namespace HairSalon.Services.Core.Services
 {
     public class ServicesService(IServiceRepository serviceRepository) : IServicesService
     {
-        public Task<List<ServiceView>> GetAllServices()
-            => serviceRepository.GetAllAsync();
+        public async Task<List<ServiceView>> GetAllServices()
+            => await serviceRepository.GetAllAsync();
 
         public async Task CreateService(ServiceView service)
         {
@@ -21,8 +21,8 @@ namespace HairSalon.Services.Core.Services
 
         }
 
-        public Task<ServiceView?> EditService(Guid id)
-            => serviceRepository.FindViewAsync(id);
+        public async Task<ServiceView?> EditService(Guid id)
+            => await serviceRepository.FindViewAsync(id);
 
         public async Task<Service> EditAndSaveService(Guid id, ServiceView model)
         {

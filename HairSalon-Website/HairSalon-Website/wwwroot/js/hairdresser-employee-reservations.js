@@ -4,7 +4,7 @@
 
     const people = Array.from(schedule.querySelectorAll(".schedule-person"), element => ({
         element,
-        id: Number(element.dataset.hairdresserId),
+        id: element.dataset.hairdresserId,
         name: element.dataset.personName,
         counts: JSON.parse(element.dataset.counts || "{}")
     }));

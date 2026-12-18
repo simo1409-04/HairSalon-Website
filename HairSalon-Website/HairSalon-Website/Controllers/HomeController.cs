@@ -16,25 +16,12 @@ namespace HairSalon_Website.Controllers
             ViewBag.Services = await servicesService.GetAllServices();
             ViewBag.HomeGallery = galleryService.GetAllHomeGalleryUrls();
 
-            if (User.IsInRole("Admin"))
-            {
-                return RedirectToAction("All", "Reservation");
-            }
+           
 
 
             return View("Index");
         }
-        public async Task<IActionResult> IndexAdmin()
-        {
-            ViewBag.Services = await servicesService.GetAllServices();
-            ViewBag.HomeGallery = galleryService.GetAllHomeGalleryUrls();
-
-
-
-
-
-            return View("Index");
-        }
+     
 
        
 

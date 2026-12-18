@@ -13,7 +13,7 @@ namespace HairSalon.Services.Core.Contracts
     {
 
         public Task<List<HairdresserDto>> ReadAll();
-        public Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model);
+        public Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model, Guid userId = default);
 
         public Task<HairdresserEdit?> FindHairdresserById(Guid id);
 

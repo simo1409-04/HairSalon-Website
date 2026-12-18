@@ -46,14 +46,14 @@ namespace HairSalon.Services.Core.Reservations
 
 };
 
-        public Task<Dictionary<DateOnly, TimeOnly[]>> GetHairdresserBusySlots(Guid id)
-            => reservationRepository.GetHairdresserBusySlotsAsync(id);
+        public async Task<Dictionary<DateOnly, TimeOnly[]>> GetHairdresserBusySlots(Guid id)
+            => await reservationRepository.GetHairdresserBusySlotsAsync(id);
 
-        public Task<List<ServiceInReservationCreateDto>> LoadServicesForReservation()
-            => serviceRepository.GetForReservationAsync();
+        public async Task<List<ServiceInReservationCreateDto>> LoadServicesForReservation()
+            => await serviceRepository.GetForReservationAsync();
 
-        public Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation()
-            => hairdresserRepository.GetForReservationAsync();
+        public async Task<List<HairDresserReservationCreateDto>> LoadHairdressersForReservation()
+            => await hairdresserRepository.GetForReservationAsync();
 
         public async Task<ReservationResult> CreateReservation(ReservationDtoImport reservationDto, List<Guid> serviceIds)
         {
@@ -199,18 +199,18 @@ namespace HairSalon.Services.Core.Reservations
             return await hairdresserRepository.GetReservationCountsPerDayAsync();
         }
 
-        public Task RemoveOldReservations()
+        public async Task RemoveOldReservations()
         {
             DateOnly todayDate = DateOnly.FromDateTime(SalonNow);
             DateOnly theDate30DaysBeforeToday = todayDate.AddDays(-30);
-            return reservationRepository.DeleteBeforeAsync(theDate30DaysBeforeToday);
+            await reservationRepository.DeleteBeforeAsync(theDate30DaysBeforeToday);
         }
 
-        public Task<ReservationDtoImport?> FindReservationWithIdForEdit(Guid id)
-            => reservationRepository.FindEditModelAsync(id);
+        public async Task<ReservationDtoImport?> FindReservationWithIdForEdit(Guid id)
+            => await reservationRepository.FindEditModelAsync(id);
 
-        public Task<List<Guid>> GetServicesIdsForReservation(Guid reservationId)
-            => reservationRepository.GetServiceIdsAsync(reservationId);
+        public async Task<List<Guid>> GetServicesIdsForReservation(Guid reservationId)
+            => await reservationRepository.GetServiceIdsAsync(reservationId);
 
         public async Task<ReservationResult> EditReservation(Guid id, ReservationDtoImport reservationDto, List<Guid> serviceIds)
 
@@ -363,11 +363,11 @@ namespace HairSalon.Services.Core.Reservations
 
         }
 
-        public Task<List<ReservationViewModel>> GetHairdresserReservations(Guid hairdresserId, DateOnly date)
-            => reservationRepository.GetHairdresserReservationsAsync(hairdresserId, date);
+        public async Task<List<ReservationViewModel>> GetHairdresserReservations(Guid hairdresserId, DateOnly date)
+            => await reservationRepository.GetHairdresserReservationsAsync(hairdresserId, date);
 
-        public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid hairdresserId, DateOnly date)
-            => reservationRepository.GetEmployeeReservationsAsync(hairdresserId, date);
+        public async Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid hairdresserId, DateOnly date)
+            => await reservationRepository.GetEmployeeReservationsAsync(hairdresserId, date);
 
         public async Task<bool> Delete(Guid reservationId)
         {

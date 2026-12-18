@@ -7,27 +7,57 @@
     overflow: hidden;
 }
 
+.graphite-team__admin-toolbar {
+    border-bottom: 1px solid rgba(255, 250, 243, .12);
+    background: #26221f;
+    color: #e8ddd2;
+}
+
+.graphite-team__admin-toolbar-inner {
+    display: flex;
+    min-height: 90px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.graphite-team__admin-toolbar-inner > span {
+    font-size: .73rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.graphite-team ::deep a.graphite-team__add {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 11px 18px;
+    background: #c67c4e;
+    color: #17110d;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background .2s ease;
+}
+
+.graphite-team ::deep a.graphite-team__add:hover {
+    background: #dca077;
+    color: #17110d;
+}
+
+.graphite-team ::deep a.graphite-team__add:focus-visible {
+    outline: 2px solid #fffaf3;
+    outline-offset: 4px;
+}
+
 .graphite-team__shell {
     width: min(100% - 48px, 1240px);
     margin-inline: auto;
-}
-
-.graphite-team__hero {
-    position: relative;
-    overflow: hidden;
-    background: #1a1918;
-    color: #fffaf3;
-}
-
-.graphite-team__hero-inner {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(220px, .5fr);
-    gap: clamp(40px, 8vw, 130px);
-    align-items: end;
-    min-height: 410px;
-    padding-block: clamp(88px, 11vw, 150px) clamp(70px, 8vw, 110px);
 }
 
 .graphite-team__eyebrow {
@@ -40,7 +70,6 @@
     text-transform: uppercase;
 }
 
-.graphite-team__hero h1,
 .graphite-team__section-heading h2,
 .graphite-team__card h3 {
     margin: 0;
@@ -49,38 +78,9 @@
     letter-spacing: -.055em;
 }
 
-.graphite-team__hero h1 {
-    max-width: 780px;
-    font-size: clamp(3.7rem, 7.7vw, 7.4rem);
-    line-height: .94;
-}
-
-.graphite-team__hero h1 em {
-    color: var(--team-copper);
-    font-weight: inherit;
-}
-
-.graphite-team__hero-copy {
-    max-width: 275px;
-    margin: 0 0 5px;
-    color: rgba(255, 250, 243, .72);
-    font-size: 1rem;
-    line-height: 1.75;
-}
-
-.graphite-team__hero-mark {
-    position: absolute;
-    right: -35px;
-    bottom: -180px;
-    color: rgba(255, 250, 243, .035);
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 43rem;
-    line-height: 1;
-    pointer-events: none;
-}
-
 .graphite-team__content {
-    padding-block: clamp(76px, 9vw, 130px);
+    padding-top: clamp(24px, 3vw, 40px);
+    padding-bottom: clamp(60px, 7vw, 100px);
 }
 
 .graphite-team__section-heading {
@@ -126,6 +126,21 @@
     aspect-ratio: 4 / 5;
     overflow: hidden;
     background: #282523;
+}
+
+.graphite-team__portrait-open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.graphite-team__portrait-open:focus-visible {
+    outline: 3px solid #fffaf3;
+    outline-offset: -5px;
 }
 
 .graphite-team__portrait img {
@@ -272,6 +287,69 @@
     color: #402512;
 }
 
+.graphite-team--admin .graphite-team__certificate {
+    margin-top: 0;
+}
+
+.graphite-team__admin-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 28px;
+}
+
+.graphite-team__admin-actions ::deep form {
+    margin: 0;
+}
+
+.graphite-team__admin-actions ::deep .graphite-team__edit,
+.graphite-team__admin-actions ::deep .graphite-team__delete {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
+    border: 1px solid #805f47;
+    border-radius: 6px;
+    background: #35251a;
+    color: #fffaf3;
+    cursor: pointer;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background .2s ease, color .2s ease;
+}
+
+.graphite-team__admin-actions ::deep .graphite-team__edit:hover {
+    background: #543723;
+    color: #fffaf3;
+}
+
+.graphite-team__admin-actions ::deep .graphite-team__delete {
+    border-color: #a8594d;
+    background: #fff3ef;
+    color: #913a31;
+}
+
+.graphite-team__admin-actions ::deep .graphite-team__delete:hover {
+    background: #913a31;
+    color: #fffaf3;
+}
+
+.graphite-team__admin-actions ::deep .graphite-team__edit:focus-visible,
+.graphite-team__admin-actions ::deep .graphite-team__delete:focus-visible {
+    outline: 2px solid #9a5c39;
+    outline-offset: 3px;
+}
+
 .graphite-team__certificate:focus-visible {
     outline: 2px solid var(--team-copper);
     outline-offset: 5px;
@@ -373,39 +451,6 @@
     font-size: clamp(1.5rem, 3vw, 2.4rem);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .graphite-team.reveal-ready [data-reveal] {
-        opacity: 0;
-        transition: opacity .85s ease, transform .85s cubic-bezier(.2, .7, .2, 1);
-        will-change: opacity, transform;
-    }
-
-    .graphite-team.reveal-ready [data-reveal="left"] {
-        transform: translate3d(-72px, 0, 0);
-    }
-
-    .graphite-team.reveal-ready [data-reveal="right"] {
-        transform: translate3d(72px, 0, 0);
-    }
-
-    .graphite-team.reveal-ready [data-reveal="up"] {
-        transform: translate3d(0, 48px, 0);
-    }
-
-    .graphite-team.reveal-ready [data-reveal].is-visible {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-    }
-
-    .graphite-team__grid .graphite-team__card:nth-child(3n + 2) {
-        transition-delay: 100ms;
-    }
-
-    .graphite-team__grid .graphite-team__card:nth-child(3n) {
-        transition-delay: 200ms;
-    }
-}
-
 @media (max-width: 1000px) {
     .graphite-team__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -413,6 +458,18 @@
 }
 
 @media (max-width: 767.98px) {
+    .graphite-team__admin-toolbar-inner {
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding-block: 18px;
+    }
+
+    .graphite-team ::deep a.graphite-team__add {
+        width: 100%;
+    }
+
     .graphite-team__certificate-dialog {
         width: calc(100vw - 16px);
         max-height: calc(100vh - 16px);
@@ -430,27 +487,6 @@
 
     .graphite-team__shell {
         width: min(100% - 32px, 1240px);
-    }
-
-    .graphite-team__hero-inner {
-        min-height: 0;
-        grid-template-columns: 1fr;
-        gap: 28px;
-        padding-block: 78px 84px;
-    }
-
-    .graphite-team__hero h1 {
-        font-size: clamp(3.55rem, 14vw, 5.5rem);
-    }
-
-    .graphite-team__hero-copy {
-        max-width: 400px;
-    }
-
-    .graphite-team__hero-mark {
-        right: -20px;
-        bottom: -58px;
-        font-size: 20rem;
     }
 
     .graphite-team__section-heading {
@@ -480,7 +516,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .graphite-team__portrait img,
-    .graphite-team__certificate-preview img {
+    .graphite-team__certificate-preview img,
+    .graphite-team ::deep a.graphite-team__add,
+    .graphite-team__admin-actions ::deep .graphite-team__edit,
+    .graphite-team__admin-actions ::deep .graphite-team__delete {
         transition: none;
     }
 }

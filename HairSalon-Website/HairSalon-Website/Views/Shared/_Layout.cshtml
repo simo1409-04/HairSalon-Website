@@ -43,6 +43,11 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
+
+
+
+
+
 <body class="admin-layout">
     <partial name="_TempDataNotifications" />
 
@@ -83,10 +88,9 @@
                         </a>
                     </li>
 
-                     <li>
+                   <li>
                         <a asp-controller="Gallery"
                            asp-action="ViewAll">
-
                             Галерия
                         </a>
                     </li>
@@ -98,6 +102,51 @@
                             Екип
                         </a>
                     </li>
+
+                    @if(User?.Identity?.IsAuthenticated == true)
+                        {
+
+                            if(User.IsInRole("Admin"))
+                            {
+                                
+                                   <li>
+                        <a asp-controller="Reservation"
+                           asp-action="All">
+                            Резервации
+                        </a>
+                    </li>
+                     <li>
+                        <a asp-controller="Service"
+                           asp-action="ReadAll">
+                            Услуги
+                        </a>
+                    </li>
+
+                            }
+
+else if(User.IsInRole("Hairdresser"))
+                            {
+                                <li>
+                                    <a asp-controller="Reservation"
+                                       asp-action="AllForHairdresser">
+                                        Моите резервации
+                                    </a>
+                                </li>
+                            }
+                         
+                        }
+                        
+
+                        <li>
+
+                            <a asp-area="Identity" asp-page="/Account/Register">
+                               
+                                Регистрирай нов фризьор
+                            </a>
+
+                   
+
+
 
                 </ul>
 

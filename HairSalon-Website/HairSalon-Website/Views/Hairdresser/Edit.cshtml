@@ -1,4 +1,4 @@
-﻿@model HairSalon.Data.DTOs.HairDresser.HairdresserEdit
+@model HairSalon.Data.DTOs.HairDresser.HairdresserEdit
 
 @{
     ViewData["Title"] = "Добави фризьор";
@@ -23,12 +23,6 @@
                 <label asp-for="Name">Име</label>
                 <input asp-for="Name" class="hairdresser-add__input" autocomplete="name" />
                 <span asp-validation-for="Name" class="hairdresser-add__error"></span>
-            </div>
-
-            <div class="hairdresser-add__field">
-                <label asp-for="Email">Имейл адрес</label>
-                <input asp-for="Email" type="email" class="hairdresser-add__input" autocomplete="email" />
-                <span asp-validation-for="Email" class="hairdresser-add__error"></span>
             </div>
 
             <div class="hairdresser-add__field">

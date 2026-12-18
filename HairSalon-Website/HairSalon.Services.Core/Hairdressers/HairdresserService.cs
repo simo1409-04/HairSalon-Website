@@ -11,10 +11,10 @@ namespace HairSalon.Services.Core.Hairdressers
         IHairdresserRepository hairdresserRepository,
         IWebHostEnvironment environment) : IHairdresserService
     {
-        public Task<List<HairdresserDto>> ReadAll()
-            => hairdresserRepository.GetAllAsync();
+        public async Task<List<HairdresserDto>> ReadAll()
+            => await hairdresserRepository.GetAllAsync();
 
-        public async Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model)
+        public async Task<HairDresserStatus> AddHairDresser(HairDresserInputModel model, Guid userId = default)
         {
 
 
@@ -108,6 +108,7 @@ namespace HairSalon.Services.Core.Hairdressers
 
             var hairdresser = new HairDresser
             {
+                UserId = userId,
                 Name = model.Name,
                 AdditionalInformation = model.AdditionalInformation ?? string.Empty,
 
@@ -139,8 +140,8 @@ namespace HairSalon.Services.Core.Hairdressers
         }
 
 
-        public Task<HairdresserEdit?> FindHairdresserById(Guid id)
-            => hairdresserRepository.FindEditModelAsync(id);
+        public async Task<HairdresserEdit?> FindHairdresserById(Guid id)
+            => await hairdresserRepository.FindEditModelAsync(id);
 
         public async Task<EditStatus> EditHairdresserById(Guid id, HairdresserEdit model)
         {

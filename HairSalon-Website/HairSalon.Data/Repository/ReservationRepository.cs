@@ -18,7 +18,7 @@ public class ReservationRepository(HairSalonDb context) : BaseRepository(context
             .ToDictionary(group => group.Key, group => group.Select(slot => slot.ReservationTime).ToArray());
     }
 
-    public Task<bool> IsSlotTakenAsync(Guid hairdresserId, DateOnly date, TimeOnly time, Guid? excludedReservationId = null)
+    public async Task<bool> IsSlotTakenAsync(Guid hairdresserId, DateOnly date, TimeOnly time, Guid? excludedReservationId = null)
     {
         var query = Context.Reservations.Where(reservation =>
             reservation.HairDresserId == hairdresserId &&
@@ -30,17 +30,17 @@ public class ReservationRepository(HairSalonDb context) : BaseRepository(context
             query = query.Where(reservation => reservation.Id != id);
         }
 
-        return query.AnyAsync();
+        return await query.AnyAsync();
     }
 
-    public Task<bool> ExistsAsync(Guid id)
-        => Context.Reservations.AnyAsync(reservation => reservation.Id == id);
+    public async Task<bool> ExistsAsync(Guid id)
+        => await Context.Reservations.AnyAsync(reservation => reservation.Id == id);
 
-    public Task<Reservation?> FindByIdAsync(Guid id)
-        => Context.Reservations.FirstOrDefaultAsync(reservation => reservation.Id == id);
+    public async Task<Reservation?> FindByIdAsync(Guid id)
+        => await Context.Reservations.FirstOrDefaultAsync(reservation => reservation.Id == id);
 
-    public Task<Reservation?> FindWithServicesAsync(Guid id)
-        => Context.Reservations.Include(reservation => reservation.Services)
+    public async Task<Reservation?> FindWithServicesAsync(Guid id)
+        => await Context.Reservations.Include(reservation => reservation.Services)
             .FirstOrDefaultAsync(reservation => reservation.Id == id);
 
     public async Task<ReservationDtoImport?> FindEditModelAsync(Guid id)
@@ -55,14 +55,16 @@ public class ReservationRepository(HairSalonDb context) : BaseRepository(context
         return reservation is null ? new List<Guid>() : reservation.Services.Select(service => service.Id).ToList();
     }
 
-    public Task<List<ReservationViewModel>> GetHairdresserReservationsAsync(Guid hairdresserId, DateOnly date)
-        => SalonMapper.ProjectReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
+    public async Task<List<ReservationViewModel>> GetHairdresserReservationsAsync(Guid hairdresserId, DateOnly date)
+        => await SalonMapper.ProjectReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
 
-    public Task<List<EmployeeReservationViewModel>> GetEmployeeReservationsAsync(Guid hairdresserId, DateOnly date)
-        => SalonMapper.ProjectEmployeeReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
+    public async Task<List<EmployeeReservationViewModel>> GetEmployeeReservationsAsync(Guid hairdresserId, DateOnly date)
+        => await SalonMapper.ProjectEmployeeReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
 
-    public Task DeleteBeforeAsync(DateOnly date)
-        => Context.Reservations.Where(reservation => reservation.ReservationDate < date).ExecuteDeleteAsync();
+    public async Task DeleteBeforeAsync(DateOnly date)
+    {
+        await Context.Reservations.Where(reservation => reservation.ReservationDate < date).ExecuteDeleteAsync();
+    }
 
     public void Add(Reservation reservation) => Context.Reservations.Add(reservation);
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -10,8 +10,6 @@ namespace HairSalon.Services.Core.Hairdressers.Enums
         WrongFormatError,
         DatabaseError,
             IdNotFound,
-            FileNotCompletlyCreated,
-        EmailAlreadyExists
-
+            FileNotCompletlyCreated
     }
 }

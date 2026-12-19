@@ -26,6 +26,5 @@ namespace HairSalon.Services.Core.Contracts
 
 
         public Task<bool> Delete(Guid reservationId);
-        public Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid HairDresserId, DateOnly date);
     }
 }

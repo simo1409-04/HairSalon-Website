@@ -58,9 +58,6 @@ public class ReservationRepository(HairSalonDb context) : BaseRepository(context
     public async Task<List<ReservationViewModel>> GetHairdresserReservationsAsync(Guid hairdresserId, DateOnly date)
         => await SalonMapper.ProjectReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
 
-    public async Task<List<EmployeeReservationViewModel>> GetEmployeeReservationsAsync(Guid hairdresserId, DateOnly date)
-        => await SalonMapper.ProjectEmployeeReservationViews(ForHairdresserOnDate(hairdresserId, date)).ToListAsync();
-
     public async Task DeleteBeforeAsync(DateOnly date)
     {
         await Context.Reservations.Where(reservation => reservation.ReservationDate < date).ExecuteDeleteAsync();

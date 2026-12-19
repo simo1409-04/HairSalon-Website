@@ -6,6 +6,6 @@ namespace HairSalon.Services.Core.Contracts
 {
     public interface IEmailService
     {
-        Task<string> SendEmail(string toEmail, string subject, string body);
+        Task<bool> SendEmail(string toEmail, string subject, string body);
     }
 }

@@ -51,17 +51,18 @@
     padding-left: 20px;
 }
 
-.hairdresser-add__field + .hairdresser-add__field {
+.hairdresser-add ::deep .hairdresser-add__field + .hairdresser-add__field {
     margin-top: 22px;
 }
 
-.hairdresser-add__field ::deep label {
+.hairdresser-add ::deep .hairdresser-add__field label {
     display: block;
     margin-bottom: 9px;
     font-weight: 700;
 }
 
-.hairdresser-add__optional, .hairdresser-add__hint {
+.hairdresser-add ::deep .hairdresser-add__optional,
+.hairdresser-add ::deep .hairdresser-add__hint {
     color: #6d655e;
     font-size: .88rem;
     font-weight: 400;
@@ -97,7 +98,7 @@
     resize: vertical;
 }
 
-.hairdresser-add__uploads {
+.hairdresser-add ::deep .hairdresser-add__uploads {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
@@ -114,7 +115,7 @@
     cursor: pointer;
 }
 
-.hairdresser-add__hint {
+.hairdresser-add ::deep .hairdresser-add__hint {
     margin: 7px 0 0;
 }
 
@@ -125,7 +126,7 @@
     font-size: .86rem;
 }
 
-.hairdresser-add__preview {
+.hairdresser-add ::deep .hairdresser-add__preview {
     display: grid;
     place-items: center;
     height: 190px;
@@ -136,11 +137,11 @@
     background: #f4efe7;
 }
 
-    .hairdresser-add__preview[hidden] {
+    .hairdresser-add ::deep .hairdresser-add__preview[hidden] {
         display: none;
     }
 
-    .hairdresser-add__preview img {
+    .hairdresser-add ::deep .hairdresser-add__preview img {
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
@@ -200,7 +201,7 @@
     }
 
 @media (max-width: 640px) {
-    .hairdresser-add__uploads {
+    .hairdresser-add ::deep .hairdresser-add__uploads {
         grid-template-columns: 1fr;
     }
 

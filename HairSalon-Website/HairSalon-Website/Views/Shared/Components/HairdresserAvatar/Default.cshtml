@@ -1,0 +1,13 @@
+@model HairSalon.Data.DTOs.HairDresser.HairdresserDto
+
+<a class="site-profile-avatar" asp-area="" asp-controller="Hairdresser"
+   asp-action="GetHairdresserProfile" aria-label="Моят профил" title="Моят профил">
+    @if (!string.IsNullOrWhiteSpace(Model?.ProfilePictureUrl))
+    {
+        <img src="@Model.ProfilePictureUrl" width="38" height="38" alt="" />
+    }
+    else
+    {
+        <span aria-hidden="true">@((User.Identity?.Name ?? "?").FirstOrDefault().ToString().ToUpperInvariant())</span>
+    }
+</a>

@@ -1,0 +1,24 @@
+@model HairSalon.Data.DTOs.HairDresser.HairdresserDto
+
+<dl class="hairdresser-profile__facts">
+    <div>
+        <dt>Описание</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.AdditionalInformation) ? "Няма добавено описание." : Model.AdditionalInformation)</dd>
+    </div>
+    <div>
+        <dt>Сертификат</dt>
+        <dd>
+            @if (!string.IsNullOrWhiteSpace(Model.AcademicCertificateUrl))
+            {
+                <a class="hairdresser-profile__certificate" href="@Model.AcademicCertificateUrl"
+                   target="_blank" rel="noopener noreferrer" aria-label="Отвори снимката на сертификата в нов раздел">
+                    <img src="@Model.AcademicCertificateUrl" alt="Снимка на сертификата" loading="lazy" />
+                </a>
+            }
+            else
+            {
+                <span>Няма качен сертификат.</span>
+            }
+        </dd>
+    </div>
+</dl>

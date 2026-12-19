@@ -25,9 +25,10 @@ builder.Services.AddDbContext<HairSalonDb>(options =>
     options.UseSqlServer(connectionString));
 
 builder.Services
-    .AddDefaultIdentity<ApplicationUser>(options =>
+    .AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 6;
         options.Password.RequireUppercase = true; 
 
@@ -41,8 +42,14 @@ builder.Services
 
         options.Password.RequiredUniqueChars = 1;
     })
-    .AddRoles<ApplicationRole>()
     .AddEntityFrameworkStores<HairSalonDb>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Identity/Account/Login";
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+});
 
 
 // Check the account on every authenticated request so deleted employee sessions expire immediately.
@@ -69,12 +76,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Error");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 
 
 app.MapStaticAssets();
@@ -121,6 +130,11 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
     }
 
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    if ((await userManager.GetUsersInRoleAsync("Admin")).Count > 0)
+    {
+        return;
+    }
+
     var admin = await userManager.FindByEmailAsync(adminEmail);
     if (admin is null)
     {

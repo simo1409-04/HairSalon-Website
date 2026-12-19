@@ -4,33 +4,42 @@
     ViewData["Title"] = "Изтрий акаунт на фризьор";
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-7 col-lg-6">
-            <h1 class="mb-4">Изтрий акаунт на фризьор</h1>
-            <p>Въведете имейла на акаунта и своята администраторска парола.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/identity-account.css" asp-append-version="true" />
+}
 
-            <form method="post" asp-antiforgery="true" autocomplete="off"
+<section class="identity-account identity-account--delete" aria-labelledby="delete-account-title">
+    <div class="identity-account__card">
+        <div class="identity-account__content">
+            <header class="identity-account__heading">
+                <h1 id="delete-account-title">@ViewData["Title"]</h1>
+                <p>Въведете имейла на акаунта и своята администраторска парола.</p>
+            </header>
+
+            <form method="post" asp-antiforgery="true" class="identity-account__form"
                   onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този акаунт?');">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <div asp-validation-summary="ModelOnly" class="identity-account__summary" role="alert"></div>
 
-                <div class="mb-3">
-                    <label asp-for="Input.Email" class="form-label">Имейл на акаунта за изтриване</label>
-                    <input asp-for="Input.Email" class="form-control" type="email" autocomplete="off" />
-                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                <div class="identity-account__field">
+                    <label asp-for="Input.Email">Имейл на акаунта за изтриване</label>
+                    <input asp-for="Input.Email" class="identity-account__input" type="email"
+                           autocomplete="off" aria-describedby="delete-email-error" />
+                    <span asp-validation-for="Input.Email" class="identity-account__error" id="delete-email-error"></span>
                 </div>
 
-                <div class="mb-4">
-                    <label asp-for="Input.AdminPassword" class="form-label">Парола на администратора за потвърждение</label>
-                    <input asp-for="Input.AdminPassword" class="form-control" type="password" autocomplete="off" />
-                    <span asp-validation-for="Input.AdminPassword" class="text-danger"></span>
+                <div class="identity-account__field">
+                    <label asp-for="Input.AdminPassword">Вашата администраторска парола</label>
+                    <input asp-for="Input.AdminPassword" class="identity-account__input" type="password"
+                           autocomplete="current-password" aria-describedby="delete-password-error" />
+                    <span asp-validation-for="Input.AdminPassword" class="identity-account__error"
+                          id="delete-password-error"></span>
                 </div>
 
-                <button type="submit" class="btn btn-danger">Изтрий акаунта</button>
+                <button type="submit" class="identity-account__submit">Изтрий акаунта</button>
             </form>
         </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -257,3 +257,18 @@
         font-size: 1rem;
     }
 }
+
+.identity-account--delete .identity-account__card {
+    width: min(100%, 38rem);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.identity-account--delete .identity-account__submit {
+    border-color: #df8377;
+    background: #8c3730;
+    color: #fff7f5;
+}
+
+.identity-account--delete .identity-account__submit:hover {
+    background: #a9473d;
+}

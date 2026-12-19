@@ -2,4 +2,5 @@
   <Project Path="HairSalon-Website/HairSalon_Website.csproj" />
   <Project Path="HairSalon.Data/HairSalon.Data.csproj" Id="d90ef022-cc17-43ca-8304-1bde45fe2135" />
   <Project Path="HairSalon.Services.Core/HairSalon.Services.Core.csproj" Id="3a9897cd-3b82-4219-a93b-b877d3397096" />
+  <Project Path="HairSalon.Tests/HairSalon.Tests.csproj" />
 </Solution>

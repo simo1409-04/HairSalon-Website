@@ -84,11 +84,11 @@
                         <div class="hairdresser-choice">
                             <input type="radio"
                                    name="hairdresserChoice"
-                                   id="hairdresser-choice-@hairDresser.Value"
-                                   value="@hairDresser.Value"
-                                   checked="@(Model?.HairDresserId == hairDresser.Value)" />
+                                   id="hairdresser-choice-@hairDresser.ID"
+                                   value="@hairDresser.ID"
+                                   checked="@(Model?.HairDresserId == hairDresser.ID)" />
 
-                            <label for="hairdresser-choice-@hairDresser.Value">
+                            <label for="hairdresser-choice-@hairDresser.ID">
                                 <span class="hairdresser-choice__photo">
                                     <span class="hairdresser-choice__placeholder" aria-hidden="true">✂</span>
                                     @if (!string.IsNullOrWhiteSpace(hairDresser.ProfilePictureUrl))
@@ -138,7 +138,7 @@
                         <option value="">Избери фризьор</option>
                         @foreach (var hairDresser in ViewBag.HairDressers)
                         {
-                            <option value="@hairDresser.Value">
+                            <option value="@hairDresser.ID">
                                 @hairDresser.Name
                             </option>
                         }

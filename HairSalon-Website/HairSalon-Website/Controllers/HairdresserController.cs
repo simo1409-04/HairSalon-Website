@@ -1,14 +1,29 @@
 using HairSalon.Data.DTOs.HairDresser;
 using HairSalon.Services.Core.Contracts;
+using HairSalon.Services.Core.Hairdressers.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using HairSalon.Services.Core.Hairdressers.Enums;
+using System.Security.Claims;
 
 
 namespace HairSalon_Website.Controllers
 {
     public class HairdresserController(IHairdresserService hairdresserService) : Controller
     {
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> GetHairdresserProfile()
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Forbid();
+            }
+
+            var hairdresser = await hairdresserService.FindProfileByUserIdAsync(userId);
+            return View("Profile", hairdresser);
+        }
+
         [HttpGet]
         public async Task<IActionResult> All()
         {
@@ -31,19 +46,6 @@ namespace HairSalon_Website.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> Add()
-        {
-
-
-            return View();
-        }
-
-
-
-      
-
-        [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(string id)
         {
@@ -61,7 +63,7 @@ namespace HairSalon_Website.Controllers
 
 
 
-                return BadRequest("Фризъорът не беше намерен!");
+                return NotFound();
             }
 
 
@@ -74,83 +76,77 @@ namespace HairSalon_Website.Controllers
         }
 
 
-        [HttpGet]
-        public async Task<IActionResult> EditEmail(string id)
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> EditConfirm(
+            [FromRoute] Guid id, [FromForm] HairdresserEdit model, [FromQuery] bool fromProfile)
         {
-            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
+            bool editingOwnProfile = fromProfile || !User.IsInRole("Admin");
+            HairdresserDto? profile = null;
 
-            if (!isIdValid)
+            if (editingOwnProfile)
+            {
+                if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                {
+                    return Forbid();
+                }
+
+                profile = await hairdresserService.FindProfileByUserIdAsync(userId);
+
+                if (profile?.Id != id)
+                {
+                    return NotFound();
+                }
+            }
+
+            if (id == Guid.Empty)
             {
                 return BadRequest();
             }
 
-            List<HairdresserDto> hairdressers = await hairdresserService.ReadAll();
+            model.Id = id;
 
-            return View(hairdressers);
-        }
-
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditConfirm([FromRoute]string id, [FromForm]HairdresserEdit model)
-        {
+            if (profile is not null)
+            {
+                ViewData["EditForm"] = model;
+            }
 
             if (!ModelState.IsValid)
             {
-                return View("Edit", model);
-
-
-            }
-            bool isIdValid = Guid.TryParse(id, out Guid parsedId);
-
-            if (!isIdValid)
-            {
-                return BadRequest();
+                return profile is null ? View("Edit", model) : View("Profile", profile);
             }
 
-            EditStatus status= await hairdresserService.EditHairdresserById(parsedId, model);
+            EditStatus status = await hairdresserService.EditHairdresserById(id, model);
+            var returnAction = editingOwnProfile ? nameof(GetHairdresserProfile) : nameof(AllAdmin);
 
-            if(status==EditStatus.IdNotFound)
+            if (status == EditStatus.IdNotFound)
             {
                 TempData["IdNotFoundEdit"] = "Фризъорът не беше  намерен!";
-
-                return RedirectToAction("AllAdmin");
-
+                return RedirectToAction(returnAction);
             }
-
-
-
-            else if(status==EditStatus.WrongFormatError)
+            else if (status == EditStatus.WrongFormatError)
             {
-
                 TempData["ErrorWrongFormat"] = "Фризъорът не беше  запаметен, качен е грешен формат на едно от изображенията!";
-
-                return View("Edit", model);
+                return profile is null ? View("Edit", model) : View("Profile", profile);
             }
-
-            else if(status==EditStatus.DatabaseError)
+            else if (status == EditStatus.DatabaseError)
             {
-
                 TempData["ErrorSavingHairDresser"] = "Фризъорът не можа да бъде запаметен!";
-                return RedirectToAction("AllAdmin");
-
+                return RedirectToAction(returnAction);
             }
-
-            else if(status ==EditStatus.FileNotCompletlyCreated)
+            else if (status == EditStatus.FileNotCompletlyCreated)
             {
                 TempData["FileNotCreated"] = "Профилна снимка или снимката за сертификата не можа да бъде записана!";
-                return RedirectToAction("AllAdmin");
-
+                return RedirectToAction(returnAction);
             }
-            else if(status==EditStatus.Success)
+            else if (status == EditStatus.Success)
             {
-
                 TempData["SucsessEditedHairDresser"] = "Фризъорът бъше редактиран успешно!";
-                return RedirectToAction("AllAdmin");
+                return RedirectToAction(returnAction);
             }
-            return RedirectToAction("AllAdmin");
 
+            return RedirectToAction(returnAction);
         }
-
 
         [HttpPost]
         [Authorize(Roles = "Admin")]

@@ -11,7 +11,6 @@ namespace HairSalon.Data.Repository
     public static partial class SalonMapper
     {
         public static partial IQueryable<ServiceView> ProjectServiceViews(IQueryable<Service> services);
-        public static partial ServiceView ToServiceView(Service service);
 
         [MapperIgnoreTarget(nameof(Service.Id))]
         [MapperIgnoreTarget(nameof(Service.Reservations))]
@@ -31,17 +30,13 @@ namespace HairSalon.Data.Repository
         public static partial IQueryable<ServiceInReservationCreateDto> ProjectReservationServices(IQueryable<Service> services);
         public static partial IQueryable<HairDresserReservationCreateDto> ProjectReservationHairdressers(IQueryable<HairDresser> hairdressers);
 
-        [MapProperty(nameof(HairDresser.Id), nameof(HairDresserReservationCreateDto.Value))]
+        [MapProperty(nameof(HairDresser.Id), nameof(HairDresserReservationCreateDto.ID))]
         private static partial HairDresserReservationCreateDto ToReservationHairdresser(HairDresser hairdresser);
 
         public static partial ReservationDtoImport ToReservationDtoImport(Reservation reservation);
         public static partial IQueryable<ReservationViewModel> ProjectReservationViews(IQueryable<Reservation> reservations);
 
         private static partial ReservationViewModel ToReservationView(Reservation reservation);
-
-        public static partial IQueryable<EmployeeReservationViewModel> ProjectEmployeeReservationViews(IQueryable<Reservation> reservations);
-
-        private static partial EmployeeReservationViewModel ToEmployeeReservationView(Reservation reservation);
 
         private static partial ServiceViewModelForReservationView ToReservationServiceView(Service service);
     }

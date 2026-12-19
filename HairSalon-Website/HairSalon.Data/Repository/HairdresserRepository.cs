@@ -14,6 +14,11 @@ public class HairdresserRepository(HairSalonDb context) : BaseRepository(context
         => await SalonMapper.ProjectHairdresserEdits(Context.HairDressers.Where(hairdresser => hairdresser.Id == id))
             .FirstOrDefaultAsync();
 
+    public async Task<HairdresserDto?> FindProfileByUserIdAsync(Guid userId)
+        => await SalonMapper.ProjectHairdresserDtos(
+                Context.HairDressers.Where(hairdresser => hairdresser.UserId == userId))
+            .FirstOrDefaultAsync();
+
     public async Task<HairDresser?> FindByIdAsync(Guid id)
         => await Context.HairDressers.FirstOrDefaultAsync(hairdresser => hairdresser.Id == id);
 
@@ -75,6 +80,7 @@ public class HairdresserRepository(HairSalonDb context) : BaseRepository(context
 
         return null;
     }
+
 
     public async Task AddAsync(HairDresser hairdresser)
     {

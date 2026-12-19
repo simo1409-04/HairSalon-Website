@@ -1,0 +1,8 @@
+@model HairSalon.Data.DTOs.HairDresser.HairdresserEdit
+
+<form asp-controller="Hairdresser" asp-action="EditConfirm"
+      asp-route-id="@Model.Id" asp-route-fromProfile="true"
+      method="post" enctype="multipart/form-data" class="hairdresser-profile__form">
+    <partial name="_HairdresserEditFields" model="Model" />
+    <button class="hairdresser-profile__save" type="submit">Запази промените</button>
+</form>

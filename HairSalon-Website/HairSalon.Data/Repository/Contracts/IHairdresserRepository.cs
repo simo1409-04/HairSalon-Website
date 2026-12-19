@@ -7,6 +7,7 @@ public interface IHairdresserRepository
 {
     Task<List<HairdresserDto>> GetAllAsync();
     Task<HairdresserEdit?> FindEditModelAsync(Guid id);
+    Task<HairdresserDto?> FindProfileByUserIdAsync(Guid userId);
     Task<HairDresser?> FindByIdAsync(Guid id);
     Task<HairDresser?> FindWithUserAsync(Guid id);
     Task<List<HairDresserReservationCreateDto>> GetForReservationAsync();
@@ -22,6 +23,7 @@ public interface IHairdresserRepository
     Task RemoveAsync(HairDresser hairdresser);
 
     Task<HairdresserViewModel> GetReservationCountPerDayAsync(Guid id);
+
 
 
 

@@ -34,18 +34,18 @@ namespace HairSalon_Website.Controllers
 
                 TempData["ImageNotFound"] = "Изображението не беше намерено!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
             }
 
 else if(deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["ImageDeleteSucsess"] = "Изображението беше изтрито успешно!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
             }
 
 
-            return RedirectToAction("ViewAllAdmin");
+            return RedirectToAction(nameof(ViewAll));
         }
 
 
@@ -84,7 +84,7 @@ else if(deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["FileNotSaved"] = "Файлът не беше запаметен!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
 
 
             }
@@ -92,12 +92,12 @@ else if(deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["FileSavedSucsses"] = "Файлът беше успешно запаметен!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
 
 
             }
 
-            return RedirectToAction("ViewAllAdmin");
+            return RedirectToAction(nameof(ViewAll));
 
         }
 
@@ -146,7 +146,7 @@ else if(deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["FileNotSaved"] = "Файлът не беше запаметен!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
 
 
             }
@@ -154,12 +154,12 @@ else if(deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["FileSavedSucsses"] = "Файлът беше успешно запаметен!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
 
 
             }
 
-            return RedirectToAction("ViewAllAdmin");
+            return RedirectToAction(nameof(ViewAll));
 
         }
 
@@ -175,18 +175,18 @@ else if(deleteStatus == DeleteStatus.Sucsess)
 
                 TempData["ImageNotFound"] = "Изображението не беше намерено!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
             }
 
             else if (deleteStatus == DeleteStatus.Sucsess)
             {
                 TempData["ImageDeleteSucsess"] = "Изображението беше изтрито успешно!";
 
-                return RedirectToAction("ViewAllAdmin");
+                return RedirectToAction(nameof(ViewAll));
             }
 
 
-            return RedirectToAction("ViewAllAdmin");
+            return RedirectToAction(nameof(ViewAll));
         }
     }
 }

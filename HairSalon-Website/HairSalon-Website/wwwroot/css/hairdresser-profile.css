@@ -1,0 +1,274 @@
+.hairdresser-profile {
+    padding: clamp(20px, 5vw, 56px) 16px;
+    background: #f5f1ea;
+    color: #24201c;
+}
+
+.hairdresser-profile__card {
+    max-width: 920px;
+    margin-inline: auto;
+    border: 1px solid #e3dbcf;
+    border-radius: 20px;
+    background: #fffdfa;
+}
+
+.hairdresser-profile__header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: clamp(16px, 3vw, 28px);
+    border-bottom: 1px solid #e3dbcf;
+}
+
+.hairdresser-profile__photo {
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.hairdresser-profile__header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.hairdresser-profile__identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hairdresser-profile__email {
+    margin: 4px 0 0;
+    color: #675e53;
+    font-size: .9rem;
+}
+
+.hairdresser-profile__logout {
+    flex: none;
+    margin-inline-start: auto;
+}
+
+.hairdresser-profile__logout button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #d5c6b6;
+    border-radius: 10px;
+    background: transparent;
+    color: #574433;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hairdresser-profile__logout button:hover {
+    background: #f0e9df;
+}
+
+.hairdresser-profile__body {
+    position: relative;
+    padding: clamp(16px, 3vw, 28px);
+}
+
+.hairdresser-profile__body h2 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 16px;
+    padding-inline-end: 8rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.hairdresser-profile__edit-toggle {
+    position: absolute;
+    inset-block-start: clamp(16px, 3vw, 28px);
+    inset-inline-end: clamp(16px, 3vw, 28px);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #d5c6b6;
+    border-radius: 10px;
+    background: #fffdfa;
+    color: #574433;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.hairdresser-profile__edit-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.hairdresser-profile__edit-toggle:hover,
+.hairdresser-profile__edit[open] .hairdresser-profile__edit-toggle {
+    background: #f0e9df;
+}
+
+.hairdresser-profile__edit-toggle:focus-visible,
+.hairdresser-profile__certificate:focus-visible {
+    outline: 2px solid #a8633e;
+    outline-offset: 3px;
+}
+
+.hairdresser-profile__pencil {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hairdresser-profile__edit-toggle {
+        transition: background-color .18s ease, border-color .18s ease;
+    }
+
+    .hairdresser-profile__pencil {
+        transition: transform .18s ease;
+    }
+
+    .hairdresser-profile__edit-toggle:hover .hairdresser-profile__pencil {
+        transform: rotate(-12deg);
+    }
+}
+
+.hairdresser-profile__edit[open] + .hairdresser-profile__details {
+    display: none;
+}
+
+.hairdresser-profile__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .7fr);
+    gap: 16px;
+    margin: 0;
+}
+
+.hairdresser-profile__facts > div {
+    padding: 16px;
+    border: 1px solid #e3dbcf;
+    border-radius: 12px;
+    background: #fbf8f2;
+}
+
+.hairdresser-profile__facts dt {
+    margin-bottom: 8px;
+}
+
+.hairdresser-profile__facts dd,
+.hairdresser-profile__empty {
+    margin: 0;
+    color: #675e53;
+    overflow-wrap: anywhere;
+}
+
+.hairdresser-profile__facts dd {
+    white-space: pre-line;
+}
+
+.hairdresser-profile__certificate {
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f0e9df;
+}
+
+.hairdresser-profile__certificate img {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+.hairdresser-profile__form,
+.hairdresser-profile__field {
+    display: grid;
+}
+
+.hairdresser-profile__form {
+    gap: 14px;
+}
+
+.hairdresser-profile__field {
+    min-width: 0;
+    gap: 6px;
+}
+
+.hairdresser-profile__field label {
+    color: #675e53;
+}
+
+.hairdresser-profile__field :is(input, textarea) {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #e3dbcf;
+    border-radius: 10px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.hairdresser-profile__field textarea {
+    resize: vertical;
+}
+
+.hairdresser-profile__save {
+    justify-self: end;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #302922;
+    color: #fffdfa;
+    font: inherit;
+}
+
+.hairdresser-profile__save {
+    cursor: pointer;
+}
+
+.hairdresser-profile__save:hover {
+    background: #4a3b2e;
+}
+
+.hairdresser-profile__form .hairdresser-add__uploads {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 14px;
+}
+
+.hairdresser-profile__form :is(.hairdresser-add__hint, .hairdresser-add__optional) {
+    margin: 0;
+    color: #675e53;
+    font-size: .85rem;
+}
+
+.hairdresser-profile__preview:not([hidden]) {
+    display: grid;
+    place-items: center;
+    max-height: 160px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f5f1ea;
+}
+
+.hairdresser-profile__preview img {
+    width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+}
+
+.hairdresser-profile__validation {
+    color: #923838;
+}
+
+.hairdresser-profile__validation:is(.field-validation-valid, .validation-summary-valid) {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .hairdresser-profile__header {
+        flex-wrap: wrap;
+    }
+
+    .hairdresser-profile__facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

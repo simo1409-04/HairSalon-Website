@@ -1,6 +1,6 @@
-using HairSalon.Data;
 using HairSalon.Data.Models;
 using HairSalon.Services.Core.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -27,10 +27,27 @@ namespace HairSalon_Website.Controllers
 
 
 
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var statusCode = Response.StatusCode;
+            if (statusCode < 400 || statusCode > 599)
+            {
+                statusCode = StatusCodes.Status404NotFound;
+                Response.StatusCode = statusCode;
+            }
+
+            var requestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            if (Request.GetTypedHeaders().Accept?.Any(value =>
+                    value.Quality.GetValueOrDefault(1) > 0 &&
+                    string.Equals(value.MediaType.Value, "application/json", StringComparison.OrdinalIgnoreCase)) == true)
+            {
+                return Problem(statusCode: statusCode);
+            }
+
+            return View("Error", new ErrorViewModel { StatusCode = statusCode, RequestId = requestId });
         }
     }
 }

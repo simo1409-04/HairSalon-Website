@@ -1,0 +1,70 @@
+@model HairSalon.Data.DTOs.HairDresser.HairdresserDto
+
+@{
+    ViewData["Title"] = "Моят профил";
+    var email = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
+    var submittedEdit = ViewData["EditForm"] as HairSalon.Data.DTOs.HairDresser.HairdresserEdit;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/hairdresser-profile.css" asp-append-version="true" />
+}
+
+<div class="hairdresser-profile">
+    <article class="hairdresser-profile__card" aria-labelledby="profile-title">
+        <header class="hairdresser-profile__header">
+            @if (!string.IsNullOrWhiteSpace(Model?.ProfilePictureUrl))
+            {
+                <img class="hairdresser-profile__photo" src="@Model.ProfilePictureUrl"
+                     width="64" height="64" alt="" />
+            }
+            <div class="hairdresser-profile__identity">
+                <h1 id="profile-title">@(Model?.Name ?? "Моят профил")</h1>
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <p class="hairdresser-profile__email">@email</p>
+                }
+            </div>
+            <form class="hairdresser-profile__logout"
+                  asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                  method="post">
+                <button type="submit">Изход</button>
+            </form>
+        </header>
+
+        <section class="hairdresser-profile__body" aria-labelledby="profile-details-title">
+            <h2 id="profile-details-title">Лична информация</h2>
+
+            @if (Model is not null)
+            {
+                var editForm = submittedEdit ?? new HairSalon.Data.DTOs.HairDresser.HairdresserEdit
+                {
+                    Id = Model.Id,
+                    Name = Model.Name,
+                    AdditionalInformation = Model.AdditionalInformation
+                };
+
+                <details class="hairdresser-profile__edit" open="@(submittedEdit is not null)">
+                    <summary class="hairdresser-profile__edit-toggle">
+                        <span class="hairdresser-profile__pencil" aria-hidden="true">✎</span>
+                        <span>Редактирай</span>
+                    </summary>
+                    <partial name="_EditProfile" model="editForm" />
+                </details>
+                <div class="hairdresser-profile__details">
+                    <partial name="_ProfileDetails" model="Model" />
+                </div>
+            }
+            else
+            {
+                <p class="hairdresser-profile__empty">Този акаунт няма профил на фризьор.</p>
+            }
+        </section>
+    </article>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/hairdresser-edit.js" asp-append-version="true"></script>
+}

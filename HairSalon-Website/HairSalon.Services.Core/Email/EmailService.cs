@@ -4,6 +4,7 @@ using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using MimeKit;
 
 namespace HairSalon.Services.Core.NewFolder
@@ -12,12 +13,15 @@ namespace HairSalon.Services.Core.NewFolder
     {
         private readonly IConfiguration _configuration;
 
-        public EmailService(IConfiguration configuration)
+        private readonly ILogger<EmailService> _logger;
+
+        public EmailService(IConfiguration configuration, ILogger<EmailService> logger)
         {
             _configuration = configuration;
+            _logger = logger;
         }
 
-        public async Task<string> SendEmail(string toEmail, string mailSubject, string mailBody)
+        public async Task<bool> SendEmail(string toEmail, string mailSubject, string mailBody)
         {
             try
             {
@@ -38,14 +42,14 @@ namespace HairSalon.Services.Core.NewFolder
                 await smtp.SendAsync(email);
                 await smtp.DisconnectAsync(true);
 
-                return "Email sent successfully!";
+                return true;
             }
 
 
             catch (Exception ex)
             {
-                // Log the exception (not done here for simplicity)
-                return $"Email sending failed. Error: {ex.Message}";
+                _logger.LogWarning(ex, "SMTP could not send an email.");
+                return false;
             }
         }
     }

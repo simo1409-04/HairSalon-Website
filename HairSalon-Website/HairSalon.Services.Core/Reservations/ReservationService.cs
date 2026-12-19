@@ -356,9 +356,6 @@ namespace HairSalon.Services.Core.Reservations
         public async Task<List<ReservationViewModel>> GetHairdresserReservations(Guid hairdresserId, DateOnly date)
             => await reservationRepository.GetHairdresserReservationsAsync(hairdresserId, date);
 
-        public async Task<List<EmployeeReservationViewModel>> GetEmployeeReservations(Guid hairdresserId, DateOnly date)
-            => await reservationRepository.GetEmployeeReservationsAsync(hairdresserId, date);
-
         public async Task<bool> Delete(Guid reservationId)
         {
 

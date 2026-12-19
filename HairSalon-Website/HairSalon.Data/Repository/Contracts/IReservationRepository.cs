@@ -13,7 +13,6 @@ public interface IReservationRepository
     Task<ReservationDtoImport?> FindEditModelAsync(Guid id);
     Task<List<Guid>> GetServiceIdsAsync(Guid reservationId);
     Task<List<ReservationViewModel>> GetHairdresserReservationsAsync(Guid hairdresserId, DateOnly date);
-    Task<List<EmployeeReservationViewModel>> GetEmployeeReservationsAsync(Guid hairdresserId, DateOnly date);
     Task DeleteBeforeAsync(DateOnly date);
     Task AddAsync(Reservation reservation);
     Task UpdateAsync(

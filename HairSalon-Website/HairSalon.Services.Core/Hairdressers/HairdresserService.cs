@@ -142,6 +142,9 @@ namespace HairSalon.Services.Core.Hairdressers
         public async Task<HairdresserEdit?> FindHairdresserById(Guid id)
             => await hairdresserRepository.FindEditModelAsync(id);
 
+        public async Task<HairdresserDto?> FindProfileByUserIdAsync(Guid userId)
+            => await hairdresserRepository.FindProfileByUserIdAsync(userId);
+
         public async Task<EditStatus> EditHairdresserById(Guid id, HairdresserEdit model)
         {
             HairDresser? hairDresserForDb = await hairdresserRepository.FindByIdAsync(id);

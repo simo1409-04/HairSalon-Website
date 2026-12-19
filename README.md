@@ -1,6 +1,6 @@
 # Graphite Barber Studio
 
-Full-stack ASP.NET Core MVC application for a barber studio. Customers can browse services and staff, view available time slots and create reservations. Administrators manage bookings, services, staff accounts and both public galleries from a role-protected interface.
+Full-stack ASP.NET Core MVC application for a barber studio. Customers can browse services and staff, view available time slots and create reservations. Hairdressers manage their own studio profiles and view their own appointments. Administrators manage bookings, services, staff accounts and both galleries.
 
 <p align="center">
   <img src="HairSalon-Website/HairSalon-Website/wwwroot/images/branding/graphite-logo-512.png" alt="Graphite Barber Studio logo" width="150" />
@@ -20,6 +20,8 @@ Full-stack ASP.NET Core MVC application for a barber studio. Customers can brows
 
 ![Graphite Barber Studio](HairSalon-Website/HairSalon-Website/wwwroot/images/home/graphite-studio-and-logo.jpg)
 
+**Public demo** · [Graphite Barber Studio](https://lalovaleks32-001-site1.ltempurl.com/) is hosted on SmarterASP.NET.
+
 ## Contents
 
 - [Product tour](#product-tour)
@@ -30,6 +32,7 @@ Full-stack ASP.NET Core MVC application for a barber studio. Customers can brows
 - [Reservation integrity](#reservation-integrity)
 - [Architecture](#architecture)
 - [Local setup](#local-setup)
+- [Tests](#tests)
 - [Security measures](#security-measures)
 - [Deployment notes](#deployment-notes)
 
@@ -43,7 +46,7 @@ Full-stack ASP.NET Core MVC application for a barber studio. Customers can brows
 - Administrative workflows for reservations, services, team profiles and gallery content.
 - Employee reservation view protected by ASP.NET Core Identity authentication.
 - Secure image uploads with extension checks, file-signature validation and generated file names.
-- Responsive Razor views with dedicated layouts for customers, employees and administrators.
+- Responsive Razor views with navigation and actions tailored to each authenticated role.
 - One-time scroll reveal animations with a visible-by-default fallback for browsers without JavaScript animation support.
 
 ## Product tour
@@ -142,7 +145,7 @@ flowchart TD
     Details --> Total[Total price]
 ```
 
-Employee accounts can only be created by an administrator. Deleted accounts lose their authenticated session on the next request because security stamps are checked without a delay.
+The avatar in the navigation opens **My Profile**. The card displays the account email, staff name, profile photo, description and certificate. The pencil opens the form to edit the staff details and upload replacement images. Profile edits are checked server-side against the signed-in account. The email is displayed as read-only. Staff accounts are created by an administrator, and deleted accounts are signed out on the next authenticated request.
 
 ## Administrator workspace
 
@@ -150,7 +153,7 @@ The administrator view is a separate management experience protected by the `Adm
 
 | Module | Administrator actions | Protection and validation |
 | --- | --- | --- |
-| Reservations | View schedules, create, edit and delete bookings | Server validation and database-level slot uniqueness |
+| Reservations | View the team schedule and edit or delete bookings | Role checks, server validation and database-level slot uniqueness |
 | Services | Create, edit and remove services and prices | Model validation and role authorization |
 | Team | Add, edit and delete employee profiles | Image format validation and generated file names |
 | Gallery | Upload and remove main and home-gallery images | Extension and binary file-signature checks |
@@ -175,7 +178,7 @@ flowchart TD
 | Role | Capabilities |
 | --- | --- |
 | Visitor | Browse the studio, services, team and gallery; create a reservation without an account |
-| Employee | Sign in and view employee reservation schedules |
+| Hairdresser | Sign in, view their own reservations and edit their own studio profile |
 | Administrator | Manage reservations, services, staff profiles, employee accounts and gallery images |
 
 Employee account registration is restricted to administrators. Account deletion is limited to non-administrator employee accounts: the application verifies the signed-in administrator's password and rejects deletion of the current account or any account assigned to the `Admin` role.
@@ -227,9 +230,7 @@ sequenceDiagram
 | `HairSalon-Website` | Controllers, Razor views, Identity pages and static assets |
 | `HairSalon.Services.Core` | Reservation, service, staff and gallery business logic |
 | `HairSalon.Data` | DbContext, repository, entity configuration, DTOs and migrations |
-| `HairSalon.Data.Models` | Domain model project |
-| `HairSalon.DataTransferObjects` | Shared data-transfer project |
-| `HairSalon.Common` | Shared validation constants |
+| `HairSalon.Tests` | NUnit tests for profile access, edits and the local Identity pages |
 
 ## Reservation integrity
 
@@ -288,14 +289,14 @@ Before starting the application with a new database, provide the administrator p
 $env:InitialAdmin__Password = 'Choose-A-Strong-Local-Password1!'
 ```
 
-The password must satisfy the configured ASP.NET Core Identity rules: at least six characters, including uppercase, lowercase, numeric and non-alphanumeric characters. In .NET configuration, double underscores in environment-variable names map to colons, so:
+The password must satisfy the configured ASP.NET Core Identity rules: at least six characters, including an uppercase letter, a digit and a non-alphanumeric character. In .NET configuration, double underscores in environment-variable names map to colons, so:
 
 | Environment variable | .NET configuration key | Purpose |
 | --- | --- | --- |
 | `ConnectionStrings__DefaultConnectionString` | `ConnectionStrings:DefaultConnectionString` | SQL Server connection used by EF Core |
 | `InitialAdmin__Password` | `InitialAdmin:Password` | Password used only when the bootstrap administrator must be created |
 
-At startup, the application ensures that the `Admin` role exists and that `lalovaleks1@gmail.com` belongs to it. `InitialAdmin__Password` does not reset the password of an existing account. Keep production connection strings and passwords outside the repository and never commit their real values.
+At startup, the application ensures the `Admin` and `Hairdresser` roles exist and provisions the bootstrap administrator when there is no administrator. `InitialAdmin__Password` does not reset the password of an existing account. Keep production connection strings and passwords outside the repository and never commit their real values.
 
 ### Apply all migrations
 
@@ -327,10 +328,22 @@ Local addresses:
 
 The migrations create the schema and seed demonstration staff, services and reservations. Application startup ensures the `Admin` role and bootstrap administrator exist, while database migrations remain an explicit setup step.
 
+## Tests
+
+Open [HairSalon-Website.slnx](HairSalon-Website/HairSalon-Website.slnx) in Visual Studio and use **Test > Test Explorer**. From the solution directory, the same tests run with:
+
+```powershell
+dotnet test HairSalon-Website.slnx
+```
+
+The NUnit suite covers profile ownership, edit and validation results, upload fields passed to the service, and the registered Identity pages. It runs without a SQL Server connection or an SMTP account.
+
 ## Security measures
 
-- Automatic antiforgery-token validation for MVC requests.
+- Antiforgery validation for state-changing MVC requests and Razor Pages forms.
 - ASP.NET Core Identity password rules and role-based authorization.
+- Server-side ownership checks for hairdresser profile edits and reservation details.
+- Shared error pages retain the HTTP status code and display a localized message.
 - Security-stamp validation on every authenticated request so deleted employee sessions expire immediately.
 - HTTPS redirection and HSTS outside Development.
 - Server-side validation for reservation identifiers, dates, slots and prices.

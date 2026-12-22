@@ -1,4 +1,4 @@
-using HairSalon.Data;
+﻿using HairSalon.Data;
 using HairSalon.Data.Repository;
 using HairSalon.Data.Repository.Contracts;
 using HairSalon.Data.Models.Identity;
@@ -27,6 +27,7 @@ builder.Services.AddDbContext<HairSalonDb>(options =>
 builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
+        options.Stores.MaxLengthForKeys = 128;
         options.SignIn.RequireConfirmedAccount = false;
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 6;
@@ -135,6 +136,8 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
         return;
     }
 
+    var db = services.GetRequiredService<HairSalonDb>();
+    await using var transaction = await db.Database.BeginTransactionAsync();
     var admin = await userManager.FindByEmailAsync(adminEmail);
     if (admin is null)
     {
@@ -181,4 +184,20 @@ static async Task InitializeDatabaseAndAdminAsync(WebApplication app)
                 string.Join("; ", roleResult.Errors.Select(error => error.Description)));
         }
     }
+
+    if (!await db.HairDressers.AnyAsync())
+    {
+        db.HairDressers.Add(new HairSalon.Data.Models.HairDresser
+        {
+            Id = Guid.NewGuid(),
+            UserId = admin.Id,
+            Name = "Алекс Лалов",
+            ProfilePictureUrl = "/images/branding/graphite-logo-512.png",
+            AcademicCertificateUrl = "/images/branding/graphite-logo-512.png",
+            AdditionalInformation = "С усет към детайла, прецизност и страст към мъжкия стил, Алекс превръща всяко подстригване в индивидуално изживяване. За него добрата визия е комбинация от техника, отношение и внимание към всеки клиент."
+        });
+        await db.SaveChangesAsync();
+    }
+
+    await transaction.CommitAsync();
 }

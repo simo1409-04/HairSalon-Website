@@ -60,17 +60,6 @@ namespace HairSalon.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("HairDressers");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("fb2fa003-2297-42ca-9743-38a73f6ab057"),
-                            AcademicCertificateUrl = "https://res.cloudinary.com/dxjzqgq3k/image/upload/v1696460919/AcademicCertificates/AcademicCertificate",
-                            AdditionalInformation = "С усет към детайла, прецизност и страст към мъжкия стил, Алекс превръща всяко подстригване в индивидуално изживяване. За него добрата визия е комбинация от техника, отношение и внимание към всеки клиент.",
-                            Name = "Алекс Лалов",
-                            ProfilePictureUrl = "https://res.cloudinary.com/dxjzqgq3k/image/upload/v1696460919/ProfilePictures/ProfilePicture",
-                            UserId = new Guid("d1858d1b-7908-4b6d-6a57-08df5c46b879")
-                        });
                 });
 
             modelBuilder.Entity("HairSalon.Data.Models.Identity.ApplicationRole", b =>

@@ -326,7 +326,11 @@ Local addresses:
 - `https://localhost:7004`
 - `http://localhost:5002`
 
-The migrations create the schema and seed demonstration staff, services and reservations. Application startup ensures the `Admin` role and bootstrap administrator exist, while database migrations remain an explicit setup step.
+Migrations create the schema and seed services. An empty staff list is expected until the first application start.
+
+With no administrator yet, startup provisions the bootstrap account and assigns the Admin role. If the team is empty, the same transaction creates a bookable profile for Алекс Лалов using the actual Identity user ID. Both images start with the studio logo. Replace them through the profile editor.
+
+Existing administrators skip this setup. If you already have an administrator but no staff, register a staff member from account management. If a previous setup stopped at SeededHairdresserAdmin, run the database update again using the corrected code, then start the app.
 
 ## Tests
 
